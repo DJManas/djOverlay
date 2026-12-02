@@ -71,6 +71,6 @@ jobs:
               pkgs = import flake.inputs.nixpkgs {
                 system = "x86_64-linux";
                 overlays = [ flake.overlays.default ];
-                config.allowUnfreePredicate = pkg: pkg.pname == "openz";
+                config.allowUnfreePredicate = pkg: builtins.elem pkg.pname [ "ja2-stracciatella" "openz" ];
               };
             in pkgs.${builtins.getEnv "PACKAGE"}'

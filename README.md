@@ -1,7 +1,7 @@
 # djOverlay
 
-Nix packages that aren't in nixpkgs: open-source game engine rebuilds,
-console tools and a few other things I use on NixOS.
+Additional and updated Nix packages for games, console tools and a few
+other things I use on NixOS.
 
 **Best effort, no guarantees.** Packages are pinned and updated when I get
 to it. Any of them may lag behind upstream, break against a newer nixpkgs, or
@@ -15,6 +15,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 | `crack-attack` | [Crack Attack!](https://aluminumangel.org/attack/), 2002-era OpenGL falling-blocks puzzle game, patched to build with modern GCC |
 | `future-cursors` | [Future cursors](https://github.com/yeyushengfan258/Future-cursors), macOS-inspired X cursor theme |
 | `iso2god-rs` | [iso2god-rs](https://github.com/iliazeus/iso2god-rs), converts Xbox 360 ISOs to Games on Demand (GOD) format |
+| `ja2-stracciatella` | [JA2 Stracciatella](https://ja2-stracciatella.github.io/), Jagged Alliance 2 engine with community fixes (**unfree** engine license, requires the original game data); replaces nixpkgs' 0.21.0, which is marked broken there |
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
 | `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |

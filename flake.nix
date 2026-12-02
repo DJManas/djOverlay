@@ -1,5 +1,5 @@
 {
-  description = "djOverlay -- Nix packages not in nixpkgs (games, console tools, misc), best-effort";
+  description = "djOverlay -- additional and updated Nix packages (games, console tools, misc), best-effort";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
