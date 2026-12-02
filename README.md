@@ -42,3 +42,9 @@ Some packages are unfree (non-commercial asset licenses); those need
 
 Every `pkgs/<name>/package.nix` is a standard `callPackage` file and becomes
 the package `<name>`; nothing else needs registering.
+
+## License
+
+The Nix expressions in this repository are MIT-licensed (see `LICENSE`), like
+nixpkgs. That covers only the packaging, not the packaged software: each
+package's own license is in its `meta.license`.
