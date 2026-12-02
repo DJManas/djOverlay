@@ -1,0 +1,44 @@
+# djOverlay
+
+Nix packages that aren't in nixpkgs: open-source game engine rebuilds,
+console tools and a few other things I use on NixOS.
+
+**Best effort, no guarantees.** Packages are pinned and updated when I get
+to it. Any of them may lag behind upstream, break against a newer nixpkgs, or
+be dropped. Only built and tested on `x86_64-linux`.
+
+## Packages
+
+| Package | What it is |
+|---|---|
+| `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
+
+## Usage
+
+Try one without installing:
+
+```sh
+nix run github:<owner>/djOverlay#opend2k
+```
+
+Or add the overlay to a flake-based NixOS / Home Manager config, so the
+packages are built against your own nixpkgs:
+
+```nix
+{
+  inputs.djOverlay.url = "github:<owner>/djOverlay";
+  inputs.djOverlay.inputs.nixpkgs.follows = "nixpkgs";
+
+  # ...then in a NixOS module:
+  nixpkgs.overlays = [ inputs.djOverlay.overlays.default ];
+  environment.systemPackages = [ pkgs.opend2k ];
+}
+```
+
+Some packages are unfree (non-commercial asset licenses); those need
+`nixpkgs.config.allowUnfree = true` (or `NIXPKGS_ALLOW_UNFREE=1 nix run --impure ...`).
+
+## Layout
+
+Every `pkgs/<name>/package.nix` is a standard `callPackage` file and becomes
+the package `<name>`; nothing else needs registering.
