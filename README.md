@@ -20,6 +20,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 | `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
 | `steamcleaner` | [SteamCleaner](https://github.com/Solganis/SteamCleaner), GUI that reclaims disk space left by Steam, Epic, EA App, GOG Galaxy and Ubisoft Connect (prebuilt release) |
 | `velocity-next` | [Velocity-Next](https://github.com/Mordaur/Velocity-Next), Qt GUI to browse and edit Xbox 360 files (STFS/GOD packages, FATX drives, ...) |
+| `zed-platformio` | [zed-platformio](https://github.com/igor-mauricio/zed-platformio), PlatformIO helper CLI for the Zed editor (needs `pio` on PATH) |
 
 ## Usage
 
