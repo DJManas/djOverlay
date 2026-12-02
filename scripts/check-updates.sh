@@ -29,7 +29,7 @@ declare -A checks=(
   [openz]="release playopenz/OpenZ"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
-  [velocity-next]="commit Mordaur/Velocity-Next"
+  [velocity-next]="release Mordaur/Velocity-Next"
   [zed-platformio]="commit igor-mauricio/zed-platformio"
 )
 

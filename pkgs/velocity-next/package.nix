@@ -1,7 +1,7 @@
 # Mordaur/Velocity-Next -- Qt6 GUI tool to browse/edit Xbox 360 files
 # (STFS/GOD packages, FATX drives, GPD, XEX, etc.).
-# Repo has no tags/releases (never versioned), so this pins the latest
-# commit on master.
+# Pinned to the latest GitHub release (upstream started tagging releases
+# with v0.3.0 in 2026-11).
 {
   lib,
   stdenv,
@@ -17,57 +17,46 @@
 }:
 
 let
-  # Upstream's own FindBotan.cmake normally downloads Botan's source tarball
-  # over the network at CMake *configure* time (incompatible with Nix's
-  # sandboxed, network-less build). CMakeLists.txt does have a documented
-  # offline path -- a `botan/` submodule dir containing configure.py -- but
-  # in practice its `set(Botan_PATH ...)` (a plain, non-CACHE set()) doesn't
-  # reliably win over FindBotan.cmake's own `set(Botan_PATH "" CACHE ...)`
-  # (verified empirically: vendoring source at ./botan still hit the
-  # download branch). So postPatch instead force-injects a CACHE value with
-  # FORCE right before the find_package(Botan) call, which unambiguously
-  # takes precedence. Version must match CMakeLists.txt's `BOTAN_VERSION`
-  # (3.9.0) -- FindBotan.cmake cross-checks it against botan/news.rst and
-  # errors on a mismatch.
+  # Upstream's FindBotan.cmake downloads Botan's source at CMake configure
+  # time unless Botan_PATH points at a Botan checkout. CMakeLists.txt's own
+  # BOTAN_SUBMODULE_DIR option doesn't help: it hands the path over with a
+  # plain set(Botan_PATH ...), which FindBotan.cmake's
+  # `set(Botan_PATH "" CACHE ...)` discards (its cmake_minimum_required(3.19)
+  # puts CMP0126 back to OLD). A cache value from the command line survives,
+  # so cmakeFlags sets Botan_PATH directly. Version must match
+  # CMakeLists.txt's BOTAN_VERSION -- FindBotan.cmake cross-checks it
+  # against botan/news.rst and errors on a mismatch.
   botanSrc = fetchFromGitHub {
     owner = "randombit";
     repo = "botan";
-    tag = "3.9.0";
-    hash = "sha256-VtdpGVG5HWj7OtgEqOt5xs6VGdDVC0+5cuuclYb1rcw=";
+    tag = "3.14.1";
+    hash = "sha256-A9OBDsBB1DGQiNaMZXs76XlSo2wEV/XzxjwkaDsmYlM=";
   };
 in
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "velocity-next";
-  version = "0-unstable-2025-11-16";
+  version = "0.3.2";
 
   src = fetchFromGitHub {
     owner = "Mordaur";
     repo = "Velocity-Next";
-    rev = "c77461c31f8b1c6259828fdc6014b3fa913261f5";
-    hash = "sha256-E1m2fQTvfG47qqEQt0JAjSxXC8LZtc3kXLPR7rEQ274=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-ArDJOLbls1loakKOO16Lfds0NQqiinVfe3b/8GnviKk=";
   };
 
+  # v0.3.2 raised QT_MIN_VERSION to 6.12 together with a CI change
+  # (upstream commit f36aeb9, "require Qt 6.12 and build both fuzz targets
+  # in CI"); v0.3.1 still accepted 6.7.3 and it builds fine against 6.11.
   postPatch = ''
-    sed -i \
-      '/find_package(Botan ''${BOTAN_VERSION} REQUIRED)/i set(Botan_PATH "${botanSrc}" CACHE PATH "" FORCE)' \
-      CMakeLists.txt
+    substituteInPlace CMakeLists.txt \
+      --replace-fail 'set(QT_MIN_VERSION "6.12.0")' 'set(QT_MIN_VERSION "6.11.0")'
 
-    # Utils::NormalizeFilePath() defaults to '/' -> '\' (the separator FATX
-    # paths on an Xbox drive use), but Svod.cpp also runs it over *local*
-    # filesystem paths, so opening a GOD/SVOD package from disk on Linux
-    # tries to open "\home\...\5D278B66" and fails with ENOENT. Pass the
-    # local-disk paths through untouched (Windows accepts '/' too); the
-    # FATX-drive branches keep their conversion, FatxDrive splits on '\'.
-    substituteInPlace XboxInternals/src/Disc/Svod.cpp \
-      --replace-fail \
-        'std::filesystem::path p(Utils::NormalizeFilePath(dataFileDirectoryPath));' \
-        'std::filesystem::path p(dataFileDirectoryPath);' \
-      --replace-fail \
-        'std::make_unique<FileIO>(Utils::NormalizeFilePath(rootPath));' \
-        'std::make_unique<FileIO>(rootPath);' \
-      --replace-fail \
-        'std::string normalizedDirectory = Utils::NormalizeFilePath(contentDirectory);' \
-        'std::string normalizedDirectory = contentDirectory;'
+    # FindBotan.cmake reads Botan's version from news.rst with a regex that
+    # only allows single-digit parts, so it skips "3.14.1" and finds an older
+    # entry (3.7.0), then fails the version check. Upstream builds never
+    # hit this: they download Botan instead of passing Botan_PATH.
+    substituteInPlace cmake/FindBotan.cmake \
+      --replace-fail '"[0-9]\\.[0-9]\\.[0-9]"' '"[0-9]+\\.[0-9]+\\.[0-9]+"'
   '';
 
   nativeBuildInputs = [
@@ -97,16 +86,8 @@ stdenv.mkDerivation {
 
   cmakeFlags = [
     "-DCMAKE_BUILD_TYPE=Release"
+    "-DBotan_PATH=${botanSrc}"
   ];
-
-  # zipviewer.cpp reaches into Qt's private API (<QtCore/private/qzipreader_p.h>)
-  # for its ZIP reader -- the only private-header use in the whole tree
-  # (checked). CMakeLists.txt references ${Qt6Core_PRIVATE_INCLUDE_DIRS}
-  # but never actually does `find_package(Qt6 COMPONENTS CorePrivate)` to
-  # populate it, so the private (versioned) include dir never makes it
-  # onto the compile line. Nixpkgs' qtbase does ship the header, just under
-  # its version-numbered private-headers path -- add that explicitly.
-  env.NIX_CFLAGS_COMPILE = "-I${qt6.qtbase}/include/QtCore/${qt6.qtbase.version}";
 
   # Velocity/CMakeLists.txt never installs the VelocityNext executable
   # itself (only XboxInternals/CMakeLists.txt has install() rules, for its
@@ -128,4 +109,4 @@ stdenv.mkDerivation {
     platforms = lib.platforms.linux;
     mainProgram = "VelocityNext";
   };
-}
+})
