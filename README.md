@@ -11,6 +11,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 
 | Package | What it is |
 |---|---|
+| `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
 
 ## Usage
