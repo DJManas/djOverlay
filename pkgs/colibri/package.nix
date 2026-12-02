@@ -19,7 +19,6 @@
 {
   lib,
   stdenv,
-  buildNpmPackage,
   fetchFromGitHub,
   makeWrapper,
   patchelf,
@@ -32,27 +31,12 @@
   arch ? "x86-64-v3",
 }:
 let
-  version = "2.1.0";
+  version = "2.2.0";
   src = fetchFromGitHub {
     owner = "JustVugg";
     repo = "colibri";
     tag = "v${version}";
-    hash = "sha256-tprKSVSem+Jt/2wl54hh1qAQ9hmWxsY+ZQiVQCT9+tI=";
-  };
-  # The web dashboard (web/, React + Vite). `make install` skips it when
-  # web/dist is missing, and `coli setup` then tries to fetch a prebuilt one
-  # from the GitHub release and copy it next to coli -- into the read-only
-  # store. Built here instead, and installed where coli looks for it.
-  web = buildNpmPackage {
-    pname = "colibri-web";
-    inherit version src;
-    sourceRoot = "${src.name}/web";
-    npmDepsHash = "sha256-dSBj0ugEctPY18JWe5ajsVQFy2kWvgLYLzuwIs39HLs=";
-    installPhase = ''
-      runHook preInstall
-      cp -r dist $out
-      runHook postInstall
-    '';
+    hash = "sha256-zgvfAjGID+A8H+5ER0Pcy47D5hsszyio7QzTvRShFyE=";
   };
   pythonEnv = python3.withPackages (ps: with ps; [
     huggingface-hub
@@ -78,8 +62,6 @@ in
 stdenv.mkDerivation {
   pname = "colibri";
   inherit version src;
-
-  passthru = { inherit web; };
 
   nativeBuildInputs = [
     makeWrapper
@@ -108,8 +90,6 @@ stdenv.mkDerivation {
     # themselves, and coli setup only picks Vulkan when shaders/qmatmul.spv is
     # there -- but `make install` doesn't copy them.
     install -Dm644 -t $out/lib/colibri/shaders c/shaders/*.spv
-    mkdir -p $out/lib/colibri/web
-    cp -r ${web} $out/lib/colibri/web/dist
 
     # coli resolves engines relative to its own dir, so it lives beside them;
     # $out/bin/coli is the Python wrapper. COLI_VULKAN=1 makes the VK=1
@@ -146,7 +126,10 @@ stdenv.mkDerivation {
     done
     test -d $out/lib/colibri/profiles
     test -f $out/lib/colibri/shaders/qmatmul.spv
-    test -f $out/lib/colibri/web/dist/index.html
+    # The chat UI (ui/, plain Python + one index.html since 2.2.0; it
+    # replaced the npm-built web/ dashboard). `make install` copies it.
+    test -f $out/lib/colibri/ui/server.py
+    test -f $out/lib/colibri/ui/index.html
     $out/bin/coli --version
     PYTHONPATH=$out/lib/colibri ${pythonEnv}/bin/python -c 'import openai_server, setup_flow'
     runHook postInstallCheck
