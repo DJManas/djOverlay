@@ -18,6 +18,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
 | `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
+| `simulide2` | [SimulIDE 2](https://simulide.com/p/download200/), electronic circuit simulator, 2.0.0 development builds (nixpkgs' `simulide` is the stable 1.1.0); binary is `simulide` |
 | `steamcleaner` | [SteamCleaner](https://github.com/Solganis/SteamCleaner), GUI that reclaims disk space left by Steam, Epic, EA App, GOG Galaxy and Ubisoft Connect (prebuilt release) |
 | `velocity-next` | [Velocity-Next](https://github.com/Mordaur/Velocity-Next), Qt GUI to browse and edit Xbox 360 files (STFS/GOD packages, FATX drives, ...) |
 | `zed-platformio` | [zed-platformio](https://github.com/igor-mauricio/zed-platformio), PlatformIO helper CLI for the Zed editor (needs `pio` on PATH) |
