@@ -52,8 +52,9 @@ stdenv.mkDerivation (finalAttrs: {
     cp -rn --no-preserve=mode ${resourcesSrc}/resources/. resources/
 
     sed -i resources/simulide.desktop \
-      -e "s|^Exec=.*$|Exec=simulide|" \
-      -e "s|^Icon=.*$|Icon=simulide|"
+      -e "s|^Name=.*$|Name=SimulIDE 2|" \
+      -e "s|^Exec=.*$|Exec=simulide2|" \
+      -e "s|^Icon=.*$|Icon=simulide2|"
   '';
 
   preConfigure = ''
@@ -79,16 +80,29 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
 
-    install -Dm644 ../resources/simulide.desktop $out/share/applications/simulide.desktop
-    install -Dm644 ../resources/icons/simulide.png $out/share/icons/hicolor/256x256/apps/simulide.png
+    install -Dm644 ../resources/simulide.desktop "$out/share/applications/simulide2.desktop"
+    install -Dm644 ../resources/icons/simulide.png "$out/share/icons/hicolor/256x256/apps/simulide2.png"
 
     pushd executables/SimulIDE_*
-    mkdir -p $out/share/simulide $out/bin
-    cp -r ../../../resources/data ../../../resources/examples $out/share/simulide
-    cp simulide $out/bin/simulide
+    # Keep the relative bin/ and share/simulide/ layout in a private prefix.
+    simulideDir="$out/libexec/simulide2"
+    install -Dm755 simulide "$simulideDir/bin/simulide"
+    mkdir -p "$simulideDir/share/simulide" "$out/bin"
+    cp -r ../../../resources/data ../../../resources/examples "$simulideDir/share/simulide/"
+    ln -s "$simulideDir/bin/simulide" "$out/bin/simulide2"
     popd
 
     runHook postInstall
+  '';
+
+  dontWrapQtApps = true;
+  postFixup = ''
+    simulideDir="$out/libexec/simulide2"
+    # Subcircuits start applicationDirPath()/simulide, so the wrapper has to
+    # keep that name. --argv0 sets the Qt application name, which puts the
+    # settings in $XDG_DATA_HOME/simulide2 for both entry points.
+    wrapQtApp "$simulideDir/bin/simulide" \
+      --argv0 simulide2
   '';
 
   meta = {
@@ -96,6 +110,6 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://simulide.com/";
     license = lib.licenses.agpl3Only;
     platforms = [ "x86_64-linux" ];
-    mainProgram = "simulide";
+    mainProgram = "simulide2";
   };
 })
