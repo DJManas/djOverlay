@@ -60,3 +60,8 @@ the package `<name>`; nothing else needs registering.
 The Nix expressions in this repository are MIT-licensed (see `LICENSE`), like
 nixpkgs. That covers only the packaging, not the packaged software: each
 package's own license is in its `meta.license`.
+
+## CI
+
+`.github/workflows/build.yml` builds every package on each push, and weekly
+against the newest nixos-26.05 to catch nixpkgs updates breaking something.

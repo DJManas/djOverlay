@@ -1,0 +1,51 @@
+# Builds every package, one job each, so a single broken package doesn't
+# hide the others.
+#
+#  - push / pull request / manual: against the nixpkgs pinned in flake.lock.
+#  - weekly: against the newest nixos-26.05 (lock updated inside the run
+#    only, never committed) -- that's what overlay users build against, so
+#    this catches a nixpkgs update breaking a package before they do.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1" # Mondays 04:00 UTC
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.list.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Check flake
+        run: nix flake check --no-build
+      - id: list
+        name: List packages
+        run: echo "packages=$(nix eval --json .#packages.x86_64-linux --apply builtins.attrNames)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list.outputs.packages) }}
+    steps:
+      # The runner has ~14 GB free; openz alone unpacks to well over that
+      # with its sources. Drop preinstalled toolchains nothing here uses.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Use newest nixpkgs (weekly run only)
+        if: github.event_name == 'schedule'
+        run: nix flake update nixpkgs
+      - name: Build ${{ matrix.package }}
+        run: nix build -L --no-link .#${{ matrix.package }}
