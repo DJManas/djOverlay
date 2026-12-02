@@ -11,6 +11,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 
 | Package | What it is |
 |---|---|
+| `colibri` | [colibri](https://github.com/JustVugg/colibri), inference engine for large MoE models (Vulkan build, `x86-64-v3` CPUs; `colibri.override { arch = "native"; }` for your own CPU) |
 | `crack-attack` | [Crack Attack!](https://aluminumangel.org/attack/), 2002-era OpenGL falling-blocks puzzle game, patched to build with modern GCC |
 | `future-cursors` | [Future cursors](https://github.com/yeyushengfan258/Future-cursors), macOS-inspired X cursor theme |
 | `iso2god-rs` | [iso2god-rs](https://github.com/iliazeus/iso2god-rs), converts Xbox 360 ISOs to Games on Demand (GOD) format |
