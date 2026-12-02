@@ -1,0 +1,22 @@
+// game.patch.json -- your changes to JA2 Stracciatella's game rules.
+//
+// Created once by the djOverlay ja2 wrapper; it is never overwritten, so
+// edit it freely. Delete it to get this template back.
+//
+// The defaults, with a description of every setting, are in the bundled
+// game.json: ja2-launcher shows its path under Settings -> "Game Settings".
+// That file is read-only; this patch is applied on top of it, so package
+// updates still bring in new and changed defaults.
+//
+// Format: a JSON Patch (https://jsonpatch.com/), a list of operations.
+// Example -- remove the leading // from the lines between [ and ]:
+//
+// [
+//   { "op": "replace", "path": "/target_fps", "value": 60 },
+//   { "op": "replace", "path": "/can_enter_turnbased", "value": true }
+// ]
+//
+// Comments (// and /* */) are allowed. A mistake in this file stops the
+// game at startup with an error naming game.patch.json.
+
+[]

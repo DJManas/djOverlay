@@ -9,6 +9,8 @@
   rustPlatform,
   cargo,
   rustc,
+  makeWrapper,
+  coreutils,
   SDL2,
   fltk_1_3,
   lua5_3,
@@ -40,6 +42,17 @@ let
         --replace-fail 'auto& end = i.end();' 'auto& end = i.sen();'
     '';
   });
+
+  # Run by both wrappers: create the user's game.patch.json from the
+  # template once, never overwrite it. Never block the game on failure.
+  createPatchTemplate = ''
+    patchFile="''${HOME:-}/.ja2/data/game.patch.json"
+    if [ -n "''${HOME:-}" ] && [ ! -e "$patchFile" ]; then
+      ${coreutils}/bin/mkdir -p "$HOME/.ja2/data" 2>/dev/null &&
+        ${coreutils}/bin/install -m644 ${placeholder "out"}/share/ja2/game.patch.json.template "$patchFile" ||
+        true
+    fi
+  '';
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ja2-stracciatella";
@@ -78,6 +91,7 @@ stdenv.mkDerivation (finalAttrs: {
     rustPlatform.cargoSetupHook
     cargo
     rustc
+    makeWrapper
   ];
 
   buildInputs = [
@@ -104,13 +118,25 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeFeature "EXTRA_DATA_DIR" "${placeholder "out"}/share/ja2")
   ];
 
+  postInstall = ''
+    install -Dm644 ${./game.patch.json} "$out/share/ja2/game.patch.json.template"
+    # Wrap both alike: the launcher starts its own executable name minus
+    # "-launcher", i.e. .ja2-launcher-wrapped starts .ja2-wrapped.
+    for bin in ja2 ja2-launcher; do
+      wrapProgram "$out/bin/$bin" --run ${lib.escapeShellArg createPatchTemplate}
+    done
+  '';
+
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
     test -x "$out/bin/ja2-launcher"
     # The tests read externalized/ relative to the working directory; run
     # them against the installed data, not the build tree's copy.
-    (cd "$out/share/ja2" && HOME="$(mktemp -d)" "$out/bin/ja2" -unittests)
+    export HOME="$(mktemp -d)"
+    (cd "$out/share/ja2" && "$out/bin/ja2" -unittests)
+    # The wrapper created the user's patch file from the template.
+    cmp "$out/share/ja2/game.patch.json.template" "$HOME/.ja2/data/game.patch.json"
     runHook postInstallCheck
   '';
 

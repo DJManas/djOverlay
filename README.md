@@ -55,6 +55,14 @@ SimulIDE 2 stores its settings under `$XDG_DATA_HOME/simulide2` (by default
 `~/.local/share/simulide2`). Earlier builds used the `simulide` directory,
 which is also where stable SimulIDE stores its settings.
 
+JA2 Stracciatella's launcher shows the bundled `externalized/game.json`,
+which is read-only in the Nix store. Change game rules in
+`~/.ja2/data/game.patch.json` instead: `ja2` and `ja2-launcher` create it on
+first start from a commented template (never overwritten; delete it to get
+the template back). It is a [JSON Patch](https://jsonpatch.com/) applied on
+top of the bundled file, so updates still bring new defaults. Launcher
+settings (game directory, resolution, ...) are in `~/.ja2/ja2.json`.
+
 ## Layout
 
 Every `pkgs/<name>/package.nix` is a standard `callPackage` file and becomes
