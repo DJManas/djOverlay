@@ -53,7 +53,19 @@ directly (naming the package is the opt-in).
 ## Layout
 
 Every `pkgs/<name>/package.nix` is a standard `callPackage` file and becomes
-the package `<name>`; nothing else needs registering.
+the package `<name>`; nothing else needs registering, except an entry in
+`scripts/check-updates.sh` (the update check flags packages without one).
+
+## Checking for updates
+
+```sh
+nix run .#check-updates
+```
+
+lists every package with its pinned version and whether upstream has a
+newer release (or newer commits, for packages pinned to a commit). It only
+reports; bumping is still done by hand. Set `GITHUB_TOKEN` if you hit
+GitHub's anonymous rate limit (60 requests/hour).
 
 ## License
 

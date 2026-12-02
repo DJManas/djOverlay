@@ -35,5 +35,32 @@
           inherit system;
           config.allowUnfree = true;
         }));
+
+      # `nix run .#check-updates`: lists packages whose upstream has a newer
+      # version than the one pinned here. Reads the current versions with
+      # the `nix` already on PATH; defaults to this flake's own source.
+      apps = lib.genAttrs systems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          checkUpdates = pkgs.writeShellApplication {
+            name = "check-updates";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.curl
+              pkgs.gnugrep
+              pkgs.jq
+            ];
+            text = ''
+              set -- "''${1:-${self}}"
+            '' + builtins.readFile ./scripts/check-updates.sh;
+          };
+        in
+        {
+          check-updates = {
+            type = "app";
+            program = lib.getExe checkUpdates;
+            meta.description = "List packages with a newer upstream version";
+          };
+        });
     };
 }

@@ -1,0 +1,131 @@
+# Report which packages have a newer upstream version than the one pinned
+# here. Only reports, changes nothing.
+#
+# Usage: nix run .#check-updates [-- FLAKE]   (FLAKE defaults to this
+# flake's own source; the file has no shebang, it is only run via the app)
+#
+# Current versions come from the flake itself; how to look upstream is in
+# the `checks` table below (a package missing there is reported, so a new
+# package doesn't silently go unchecked). GitHub's API allows 60 anonymous
+# requests per hour; export GITHUB_TOKEN to raise that.
+
+flake="${1:-.}"
+
+# package -> "<kind> <argument>"
+#   release      owner/repo: newest GitHub release, prereleases skipped
+#                (they're test builds), leading "v" dropped
+#   prerelease   owner/repo: same, prereleases included (OpenApoc
+#                publishes nothing else)
+#   commit       owner/repo: newest commit on the default branch vs src.rev
+#   simulide2    -: newest "Sources" zip build on simulide.com
+#   none         reason: not checked
+declare -A checks=(
+  [colibri]="release JustVugg/colibri"
+  [crack-attack]="none upstream inactive since 2005, no release feed"
+  [future-cursors]="commit yeyushengfan258/Future-cursors"
+  [iso2god-rs]="release iliazeus/iso2god-rs"
+  [openapoc]="prerelease OpenApoc/OpenApoc"
+  [opend2k]="release OpenD2K/opend2k"
+  [openz]="release playopenz/OpenZ"
+  [simulide2]="simulide2 -"
+  [steamcleaner]="release Solganis/SteamCleaner"
+  [velocity-next]="commit Mordaur/Velocity-Next"
+  [zed-platformio]="commit igor-mauricio/zed-platformio"
+)
+
+if [[ -t 1 ]]; then
+  red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' reset=$'\e[0m'
+else
+  red="" green="" yellow="" reset=""
+fi
+
+github() {
+  local auth=()
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+  fi
+  curl -fsSL "${auth[@]}" -H "Accept: application/vnd.github+json" "https://api.github.com/$1"
+}
+
+current=$(nix eval --json "$flake#packages.x86_64-linux" --apply '
+  builtins.mapAttrs (_: p: {
+    version = p.version;
+    rev = p.src.rev or null;
+    build = p.passthru.build or null;
+  })')
+
+updates=0
+failures=0
+
+report() { # name, current, state(ok|update|skip|error), detail
+  local color
+  case "$3" in
+    ok) color=$green ;;
+    update) color=$yellow; updates=$((updates + 1)) ;;
+    skip) color="" ;;
+    error) color=$red; failures=$((failures + 1)) ;;
+  esac
+  printf '%-16s %-27s %s%s%s\n' "$1" "$2" "$color" "$4" "$reset"
+}
+
+for name in $(jq -r 'keys[]' <<<"$current"); do
+  version=$(jq -r --arg n "$name" '.[$n].version' <<<"$current")
+
+  if [[ -z "${checks[$name]:-}" ]]; then
+    report "$name" "$version" error "no check configured in check-updates.sh"
+    continue
+  fi
+  read -r kind arg <<<"${checks[$name]}"
+
+  case "$kind" in
+    release | prerelease)
+      if ! latest=$(github "repos/$arg/releases?per_page=30" |
+        jq -er --arg kind "$kind" '[.[] | select((.draft | not)
+          and ($kind == "prerelease" or (.prerelease | not)))][0].tag_name
+          | ltrimstr("v")'); then
+        report "$name" "$version" error "could not query github.com/$arg"
+      elif [[ "$latest" == "$version" ]]; then
+        report "$name" "$version" ok "up to date"
+      else
+        report "$name" "$version" update "-> $latest"
+      fi
+      ;;
+
+    commit)
+      rev=$(jq -r --arg n "$name" '.[$n].rev' <<<"$current")
+      if ! latest=$(github "repos/$arg/commits?per_page=1" |
+        jq -er '.[0] | .sha + " " + (.commit.committer.date | .[:10])'); then
+        report "$name" "$version" error "could not query github.com/$arg"
+      elif [[ "${latest%% *}" == "$rev" ]]; then
+        report "$name" "$version" ok "up to date"
+      else
+        report "$name" "$version" update "-> ${latest:0:7} (${latest#* })"
+      fi
+      ;;
+
+    simulide2)
+      build=$(jq -r --arg n "$name" '.[$n].build' <<<"$current")
+      if ! latest=$(curl -fsSL https://simulide.com/p/download200/ |
+        grep -oE 'SimulIDE_2-R[0-9]+_Sources\.zip' |
+        grep -oE 'R[0-9]+' | sort -V | tail -n1) || [[ -z "$latest" ]]; then
+        report "$name" "$version" error "could not read simulide.com download page"
+      elif [[ "$latest" == "$build" ]]; then
+        report "$name" "$version" ok "up to date"
+      else
+        report "$name" "$version" update "-> build $latest"
+      fi
+      ;;
+
+    none)
+      report "$name" "$version" skip "not checked: $arg"
+      ;;
+
+    *)
+      report "$name" "$version" error "unknown check kind '$kind'"
+      ;;
+  esac
+done
+
+echo
+echo "$updates update(s) available, $failures check(s) failed."
+[[ $failures -eq 0 ]]
