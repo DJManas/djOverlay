@@ -2,9 +2,8 @@
 # hide the others.
 #
 #  - push / pull request / manual: against the nixpkgs pinned in flake.lock.
-#  - weekly: against the newest nixos-26.05 (lock updated inside the run
-#    only, never committed) -- that's what overlay users build against, so
-#    this catches a nixpkgs update breaking a package before they do.
+#  - weekly: through the overlay against the newest nixos-26.05
+#    (lock updated inside the run only, never committed).
 name: build
 
 on:
@@ -15,6 +14,14 @@ on:
     - cron: "0 4 * * 1" # Mondays 04:00 UTC
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Check flake and build the update checker
+        run: nix flake check -L
+
   list:
     runs-on: ubuntu-latest
     outputs:
@@ -22,11 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
-      - name: Check flake
-        run: nix flake check --no-build
       - id: list
         name: List packages
-        run: echo "packages=$(nix eval --json .#packages.x86_64-linux --apply builtins.attrNames)" >> "$GITHUB_OUTPUT"
+        run: |
+          packages=$(nix eval --json .#packages.x86_64-linux --apply builtins.attrNames)
+          printf 'packages=%s\n' "$packages" >> "$GITHUB_OUTPUT"
 
   build:
     needs: list
@@ -48,4 +55,22 @@ jobs:
         if: github.event_name == 'schedule'
         run: nix flake update nixpkgs
       - name: Build ${{ matrix.package }}
-        run: nix build -L --no-link .#${{ matrix.package }}
+        if: github.event_name != 'schedule'
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: nix build -L --no-link ".#$PACKAGE"
+      - name: Build ${{ matrix.package }} through the overlay
+        if: github.event_name == 'schedule'
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          # shellcheck disable=SC2016 # the Nix expression is single-quoted on purpose
+          nix build -L --no-link --impure --expr '
+            let
+              flake = builtins.getFlake (toString ./.);
+              pkgs = import flake.inputs.nixpkgs {
+                system = "x86_64-linux";
+                overlays = [ flake.overlays.default ];
+                config.allowUnfreePredicate = pkg: pkg.pname == "openz";
+              };
+            in pkgs.${builtins.getEnv "PACKAGE"}'

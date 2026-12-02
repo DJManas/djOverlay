@@ -20,6 +20,8 @@
   copyDesktopItems,
   makeDesktopItem,
   runtimeShell,
+  coreutils,
+  util-linux,
   SDL2,
   boost,
   libvorbis,
@@ -107,6 +109,7 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm755 /dev/stdin "$out/bin/openapoc" <<'SCRIPT'
     #!@shell@
     set -eu
+    export PATH="@coreutils@:$PATH"
     dataDir="''${XDG_DATA_HOME:-$HOME/.local/share}/OpenApoc/data"
     stamp="$dataDir/.nix-package"
     mkdir -p "$dataDir"
@@ -115,20 +118,29 @@ stdenv.mkDerivation (finalAttrs: {
       echo "          (GOG: XCOM.cue renamed to cd.iso, plus XCOM.BIN beside it)" >&2
       exit 1
     fi
-    if [ "$(cat "$stamp" 2>/dev/null || true)" != "@out@" ]; then
-      echo "openapoc: refreshing data and extracting gamestate from cd.iso..." >&2
-      cp -rT --no-preserve=mode "@out@/share/OpenApoc" "$dataDir"
-      rm -rf "$dataDir/mods/base/base_gamestate"
-      (cd "$dataDir/.." && "@out@/libexec/openapoc/OpenApoc_DataExtractor" \
-        --Framework.Data="$dataDir" --Framework.CD="$dataDir/cd.iso")
-      echo "@out@" > "$stamp"
-    fi
+    # Check the stamp under the same lock as the refresh, then release it
+    # before starting the game.
+    (
+      "@flock@" 9
+      if [ "$(cat "$stamp" 2>/dev/null || true)" != "@out@" ]; then
+        echo "openapoc: refreshing data and extracting gamestate from cd.iso..." >&2
+        rm -f "$stamp"
+        cp -rT --no-preserve=mode "@out@/share/OpenApoc" "$dataDir"
+        rm -rf "$dataDir/mods/base/base_gamestate"
+        cd "$dataDir/.."
+        "@out@/libexec/openapoc/OpenApoc_DataExtractor" \
+          --Framework.Data="$dataDir" --Framework.CD="$dataDir/cd.iso"
+        echo "@out@" > "$stamp"
+      fi
+    ) 9>>"$dataDir/.nix-refresh.lock"
     cd "$dataDir/.."
     exec "@out@/libexec/openapoc/OpenApoc" \
       --Framework.Data="$dataDir" --Framework.CD="$dataDir/cd.iso" "$@"
     SCRIPT
     substituteInPlace "$out/bin/openapoc" \
       --replace-fail '@shell@' '${runtimeShell}' \
+      --replace-fail '@coreutils@' '${lib.makeBinPath [ coreutils ]}' \
+      --replace-fail '@flock@' '${lib.getExe' util-linux "flock"}' \
       --replace-fail '@out@' "$out"
 
     install -Dm644 ../data/logo.svg "$out/share/icons/hicolor/scalable/apps/openapoc.svg"

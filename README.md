@@ -63,9 +63,9 @@ nix run .#check-updates
 ```
 
 lists every package with its pinned version and whether upstream has a
-newer release (or newer commits, for packages pinned to a commit). It only
-reports; bumping is still done by hand. Set `GITHUB_TOKEN` if you hit
-GitHub's anonymous rate limit (60 requests/hour).
+newer release. For packages pinned to a commit, it reports when the
+upstream branch tip differs from the pin. Bumping is still done by hand.
+Set `GITHUB_TOKEN` if you hit GitHub's anonymous rate limit (60 requests/hour).
 
 ## License
 
@@ -75,5 +75,7 @@ package's own license is in its `meta.license`.
 
 ## CI
 
-`.github/workflows/build.yml` builds every package on each push, and weekly
-against the newest nixos-26.05 to catch nixpkgs updates breaking something.
+`.github/workflows/build.yml` checks the flake and builds the update checker
+in a separate job. The build matrix uses the pinned nixpkgs on pushes, pull
+requests, and manual runs. Weekly runs apply the overlay to the newest
+`nixos-26.05`.

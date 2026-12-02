@@ -1,5 +1,4 @@
-# Report which packages have a newer upstream version than the one pinned
-# here. Only reports, changes nothing.
+# Report newer upstream versions and changed branch tips.
 #
 # Usage: nix run .#check-updates [-- FLAKE]   (FLAKE defaults to this
 # flake's own source; the file has no shebang, it is only run via the app)
@@ -16,7 +15,7 @@ flake="${1:-.}"
 #                (they're test builds), leading "v" dropped
 #   prerelease   owner/repo: same, prereleases included (OpenApoc
 #                publishes nothing else)
-#   commit       owner/repo: newest commit on the default branch vs src.rev
+#   commit       owner/repo: compare the default branch tip with src.rev
 #   simulide2    -: newest "Sources" zip build on simulide.com
 #   none         reason: not checked
 declare -A checks=(
@@ -55,17 +54,30 @@ current=$(nix eval --json "$flake#packages.x86_64-linux" --apply '
   })')
 
 updates=0
+changes=0
 failures=0
 
-report() { # name, current, state(ok|update|skip|error), detail
+report() { # name, current, state(ok|update|changed|skip|error), detail
   local color
   case "$3" in
     ok) color=$green ;;
     update) color=$yellow; updates=$((updates + 1)) ;;
+    changed) color=$yellow; changes=$((changes + 1)) ;;
     skip) color="" ;;
     error) color=$red; failures=$((failures + 1)) ;;
   esac
   printf '%-16s %-27s %s%s%s\n' "$1" "$2" "$color" "$4" "$reset"
+}
+
+report_version() {
+  local name=$1 version=$2 pinned=$3 latest=$4 label=$5
+  if [[ "$latest" == "$pinned" ]]; then
+    report "$name" "$version" ok "up to date"
+  elif printf '%s\n' "$latest" "$pinned" | LC_ALL=C sort -V -s -C; then
+    report "$name" "$version" skip "upstream ${label}$latest is older than or equivalent to the pin"
+  else
+    report "$name" "$version" update "-> ${label}$latest"
+  fi
 }
 
 for name in $(jq -r 'keys[]' <<<"$current"); do
@@ -84,10 +96,11 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
           and ($kind == "prerelease" or (.prerelease | not)))][0].tag_name
           | ltrimstr("v")'); then
         report "$name" "$version" error "could not query github.com/$arg"
-      elif [[ "$latest" == "$version" ]]; then
-        report "$name" "$version" ok "up to date"
+      # Tracked releases use dotted numbers or an all-digit date.
+      elif [[ ! "$latest" =~ ^[0-9]+([.][0-9]+)*$ || ! "$version" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
+        report "$name" "$version" error "cannot compare upstream tag $latest"
       else
-        report "$name" "$version" update "-> $latest"
+        report_version "$name" "$version" "$version" "$latest" ""
       fi
       ;;
 
@@ -99,7 +112,7 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
       elif [[ "${latest%% *}" == "$rev" ]]; then
         report "$name" "$version" ok "up to date"
       else
-        report "$name" "$version" update "-> ${latest:0:7} (${latest#* })"
+        report "$name" "$version" changed "branch tip changed -> ${latest:0:7} (${latest#* })"
       fi
       ;;
 
@@ -109,10 +122,10 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
         grep -oE 'SimulIDE_2-R[0-9]+_Sources\.zip' |
         grep -oE 'R[0-9]+' | sort -V | tail -n1) || [[ -z "$latest" ]]; then
         report "$name" "$version" error "could not read simulide.com download page"
-      elif [[ "$latest" == "$build" ]]; then
-        report "$name" "$version" ok "up to date"
+      elif [[ ! "$build" =~ ^R[0-9]+$ ]]; then
+        report "$name" "$version" error "invalid pinned build $build"
       else
-        report "$name" "$version" update "-> build $latest"
+        report_version "$name" "$version" "$build" "$latest" "build "
       fi
       ;;
 
@@ -127,5 +140,5 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
 done
 
 echo
-echo "$updates update(s) available, $failures check(s) failed."
+echo "$updates update(s) available, $changes branch tip(s) changed, $failures check(s) failed."
 [[ $failures -eq 0 ]]

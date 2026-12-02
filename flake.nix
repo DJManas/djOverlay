@@ -19,6 +19,22 @@
         lib.mapAttrs
           (name: _: pkgs.callPackage ./pkgs/${name}/package.nix { })
           (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./pkgs));
+
+      checkUpdatesFor = system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in pkgs.writeShellApplication {
+          name = "check-updates";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.curl
+            pkgs.gnugrep
+            pkgs.jq
+          ];
+          text = ''
+            set -- "''${1:-${self}}"
+          '' + builtins.readFile ./scripts/check-updates.sh;
+        };
     in
     {
       # Add to your nixpkgs.overlays to get pkgs.opend2k etc. built against
@@ -36,31 +52,18 @@
           config.allowUnfree = true;
         }));
 
-      # `nix run .#check-updates`: lists packages whose upstream has a newer
-      # version than the one pinned here. Reads the current versions with
-      # the `nix` already on PATH; defaults to this flake's own source.
-      apps = lib.genAttrs systems (system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          checkUpdates = pkgs.writeShellApplication {
-            name = "check-updates";
-            runtimeInputs = [
-              pkgs.coreutils
-              pkgs.curl
-              pkgs.gnugrep
-              pkgs.jq
-            ];
-            text = ''
-              set -- "''${1:-${self}}"
-            '' + builtins.readFile ./scripts/check-updates.sh;
-          };
-        in
-        {
-          check-updates = {
-            type = "app";
-            program = lib.getExe checkUpdates;
-            meta.description = "List packages with a newer upstream version";
-          };
-        });
+      # `nix run .#check-updates`: compares upstream releases and branch tips
+      # with the pins. Uses `nix` from PATH and defaults to this flake's source.
+      apps = lib.genAttrs systems (system: {
+        check-updates = {
+          type = "app";
+          program = lib.getExe (checkUpdatesFor system);
+          meta.description = "Compare package pins with upstream releases and branch tips";
+        };
+      });
+
+      checks = lib.genAttrs systems (system: {
+        check-updates = checkUpdatesFor system;
+      });
     };
 }
