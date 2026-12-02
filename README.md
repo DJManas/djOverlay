@@ -13,6 +13,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 |---|---|
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
+| `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
 
 ## Usage
 
@@ -36,8 +37,10 @@ packages are built against your own nixpkgs:
 }
 ```
 
-Some packages are unfree (non-commercial asset licenses); those need
-`nixpkgs.config.allowUnfree = true` (or `NIXPKGS_ALLOW_UNFREE=1 nix run --impure ...`).
+Some packages are unfree (marked in the table). Through the overlay they need
+`nixpkgs.config.allowUnfree = true` in your config, like any unfree package;
+`nix run`/`nix build` on this flake's own `packages` output builds them
+directly (naming the package is the opt-in).
 
 ## Layout
 

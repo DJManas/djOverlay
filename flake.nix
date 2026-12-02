@@ -26,7 +26,14 @@
       overlays.default = final: prev: packagesFor final;
 
       # `nix run github:<owner>/djOverlay#opend2k`, built against the
-      # nixpkgs pinned in flake.lock.
-      packages = lib.genAttrs systems (system: packagesFor nixpkgs.legacyPackages.${system});
+      # nixpkgs pinned in flake.lock. allowUnfree here only so the unfree
+      # packages (e.g. openz's non-commercial assets) can be built at all
+      # from this output -- asking for one by name is the opt-in. The
+      # overlay still follows the user's own nixpkgs config.
+      packages = lib.genAttrs systems (system:
+        packagesFor (import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        }));
     };
 }
