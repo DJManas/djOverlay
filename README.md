@@ -77,8 +77,29 @@ nix run .#check-updates
 
 lists every package with its pinned version and whether upstream has a
 newer release. For packages pinned to a commit, it reports when the
-upstream branch tip differs from the pin. Bumping is still done by hand.
+upstream branch tip differs from the pin.
 Set `GITHUB_TOKEN` if you hit GitHub's anonymous rate limit (60 requests/hour).
+
+## Updating a package
+
+From the repository root:
+
+```sh
+nix run .#update -- colibri                    # newest upstream release
+nix run .#update -- colibri --version 2.3.0    # a specific version
+nix run .#update -- colibri --version=skip     # version already edited, fix hashes only
+nix run .#update -- zed-platformio --version=branch   # packages pinned to a commit
+```
+
+It runs [nix-update](https://github.com/Mic92/nix-update), which edits
+`pkgs/<name>/package.nix` in place: the version, the source hash and the
+dependency hashes (cargo, npm, ...). Review with `git diff`, then build.
+Any other nix-update option can be passed, e.g. `--build`.
+
+Not covered: `simulide2` (edit `passthru.build`, then use `--version=skip`),
+`crack-attack` (no upstream releases), and extra sources that don't follow
+the package version (ja2-stracciatella's bundled libraries, simulide2's
+resources): update those by hand.
 
 ## License
 

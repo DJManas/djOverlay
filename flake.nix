@@ -35,6 +35,24 @@
             set -- "''${1:-${self}}"
           '' + builtins.readFile ./scripts/check-updates.sh;
         };
+
+      updateFor = system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in pkgs.writeShellApplication {
+          name = "update";
+          runtimeInputs = [
+            pkgs.nix-update
+          ];
+          # nix-update edits the flake in the working directory.
+          text = ''
+            if [[ ! -f flake.nix || ! -d pkgs ]]; then
+              echo "update: run this from the djOverlay repository root" >&2
+              exit 1
+            fi
+            exec nix-update --flake "$@"
+          '';
+        };
     in
     {
       # Add to your nixpkgs.overlays to get pkgs.opend2k etc. built against
@@ -59,6 +77,16 @@
           type = "app";
           program = lib.getExe (checkUpdatesFor system);
           meta.description = "Compare package pins with upstream releases and branch tips";
+        };
+
+        # `nix run .#update -- <package> [nix-update options]`: bumps the
+        # version and recomputes all hashes (src, cargo/npm deps, ...) in
+        # place. `--version=skip` keeps a version edited by hand and only
+        # fixes the hashes. Run it from the repository root.
+        update = {
+          type = "app";
+          program = lib.getExe (updateFor system);
+          meta.description = "Bump a package and recompute its hashes (nix-update)";
         };
       });
 
