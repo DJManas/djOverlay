@@ -56,13 +56,30 @@
               exit 1
             fi
             args=()
-            for arg in "$@"; do
-              if [[ "$arg" == "--nightly" ]]; then
-                args+=("--version=unstable")
-              else
-                args+=("$arg")
-              fi
+            nightly=false
+            explicitVersion=false
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --)
+                  args+=("$@")
+                  break
+                  ;;
+                --nightly)
+                  nightly=true
+                  args+=("--version=unstable")
+                  ;;
+                --version|--version=*)
+                  explicitVersion=true
+                  args+=("$1")
+                  ;;
+                *) args+=("$1") ;;
+              esac
+              shift
             done
+            if [[ "$nightly" == true && "$explicitVersion" == true ]]; then
+              echo "update: use either --nightly or --version" >&2
+              exit 2
+            fi
             exec nix-update --flake --use-github-releases "''${args[@]}"
           '';
         };

@@ -96,6 +96,7 @@ It runs [nix-update](https://github.com/Mic92/nix-update), which edits
 `pkgs/<name>/package.nix` in place: the version, the source hash and the
 dependency hashes (cargo, npm, ...). Review with `git diff`, then build.
 Any other nix-update option can be passed, e.g. `--build`.
+`--nightly` and `--version` are mutually exclusive.
 GitHub versions come from the releases API (60 anonymous requests/hour; set
 `GITHUB_TOKEN` if you hit the limit), which marks prereleases reliably.
 
