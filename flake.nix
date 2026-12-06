@@ -45,12 +45,25 @@
             pkgs.nix-update
           ];
           # nix-update edits the flake in the working directory.
+          #
+          # --use-github-releases: the default atom feed has no prerelease
+          # flag, so nix-update guesses from the tag name and takes e.g.
+          # opend2k's v0.0.6-test1 as stable. The API marks prereleases.
+          # --nightly: include prereleases (nix-update's --version=unstable).
           text = ''
             if [[ ! -f flake.nix || ! -d pkgs ]]; then
               echo "update: run this from the djOverlay repository root" >&2
               exit 1
             fi
-            exec nix-update --flake "$@"
+            args=()
+            for arg in "$@"; do
+              if [[ "$arg" == "--nightly" ]]; then
+                args+=("--version=unstable")
+              else
+                args+=("$arg")
+              fi
+            done
+            exec nix-update --flake --use-github-releases "''${args[@]}"
           '';
         };
     in

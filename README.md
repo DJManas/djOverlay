@@ -85,7 +85,8 @@ Set `GITHUB_TOKEN` if you hit GitHub's anonymous rate limit (60 requests/hour).
 From the repository root:
 
 ```sh
-nix run .#update -- colibri                    # newest upstream release
+nix run .#update -- colibri                    # newest upstream release, prereleases skipped
+nix run .#update -- openapoc --nightly         # prereleases included (OpenApoc has nothing else)
 nix run .#update -- colibri --version 2.3.0    # a specific version
 nix run .#update -- colibri --version=skip     # version already edited, fix hashes only
 nix run .#update -- zed-platformio --version=branch   # packages pinned to a commit
@@ -95,6 +96,8 @@ It runs [nix-update](https://github.com/Mic92/nix-update), which edits
 `pkgs/<name>/package.nix` in place: the version, the source hash and the
 dependency hashes (cargo, npm, ...). Review with `git diff`, then build.
 Any other nix-update option can be passed, e.g. `--build`.
+GitHub versions come from the releases API (60 anonymous requests/hour; set
+`GITHUB_TOKEN` if you hit the limit), which marks prereleases reliably.
 
 Not covered: `simulide2` (edit `passthru.build`, then use `--version=skip`),
 `crack-attack` (no upstream releases), and extra sources that don't follow
