@@ -21,6 +21,7 @@ flake="${1:-.}"
 declare -A checks=(
   [colibri]="release JustVugg/colibri"
   [crack-attack]="none upstream inactive since 2005, no release feed"
+  [dunedynasty]="release gameflorist/dunedynasty"
   [future-cursors]="commit yeyushengfan258/Future-cursors"
   [iso2god-rs]="release iliazeus/iso2god-rs"
   [ja2-stracciatella]="release ja2-stracciatella/ja2-stracciatella"
