@@ -26,6 +26,8 @@ declare -A checks=(
   [ja2-stracciatella]="release ja2-stracciatella/ja2-stracciatella"
   [openapoc]="prerelease OpenApoc/OpenApoc"
   [opend2k]="release OpenD2K/opend2k"
+  [openfodder]="release OpenFodder/openfodder"
+  [openfodder-editor]="commit OpenFodder/editor"
   [openz]="release playopenz/OpenZ"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
@@ -67,7 +69,7 @@ report() { # name, current, state(ok|update|changed|skip|error), detail
     skip) color="" ;;
     error) color=$red; failures=$((failures + 1)) ;;
   esac
-  printf '%-16s %-27s %s%s%s\n' "$1" "$2" "$color" "$4" "$reset"
+  printf '%-18s %-27s %s%s%s\n' "$1" "$2" "$color" "$4" "$reset"
 }
 
 report_version() {
