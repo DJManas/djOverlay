@@ -31,12 +31,12 @@
   arch ? "x86-64-v3",
 }:
 let
-  version = "2.3.0";
+  version = "2.4.0";
   src = fetchFromGitHub {
     owner = "JustVugg";
     repo = "colibri";
     tag = "v${version}";
-    hash = "sha256-5qbPFrJITSb3MH+9PC7mDR1syz8iEzXyLG8pcLpgaUU=";
+    hash = "sha256-DJG9UouIycgVE+InYvqu7Iy8EdG6JTQH7Frel+wCrw4=";
   };
   pythonEnv = python3.withPackages (ps: with ps; [
     huggingface-hub
