@@ -17,6 +17,7 @@
   cmake,
   gettext,
   makeWrapper,
+  icoutils,
   copyDesktopItems,
   makeDesktopItem,
   boost,
@@ -48,6 +49,7 @@ stdenv.mkDerivation (finalAttrs: {
     cmake
     gettext
     makeWrapper
+    icoutils
     copyDesktopItems
   ];
 
@@ -79,6 +81,9 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "BUILD_TESTING" false)
   ];
 
+  # Upstream's Debian entry (with its German strings) plus one for the
+  # editor, which upstream ships no entry for. No Terminal=true like
+  # upstream's: the console only shows the log.
   desktopItems = [
     (makeDesktopItem {
       name = "s25rttr";
@@ -87,10 +92,42 @@ stdenv.mkDerivation (finalAttrs: {
       comment = "Open-source remake of The Settlers II";
       exec = "s25client";
       icon = "s25rttr";
+      startupWMClass = "s25rttr";
+      keywords = [
+        "Settlers"
+        "Siedler"
+        "RTTR"
+      ];
       categories = [
         "Game"
         "StrategyGame"
       ];
+      extraConfig = {
+        "GenericName[de]" = "Aufbaustrategiespiel";
+        "Comment[de]" = "Eine Siedler II Nachprogrammierung";
+      };
+    })
+    (makeDesktopItem {
+      name = "s25edit";
+      desktopName = "Return To The Roots Map Editor";
+      genericName = "Map Editor";
+      comment = "Map editor for Return To The Roots / The Settlers II";
+      exec = "s25edit";
+      icon = "s25edit";
+      startupWMClass = "s25edit";
+      keywords = [
+        "Settlers"
+        "Siedler"
+        "RTTR"
+        "map"
+      ];
+      categories = [
+        "Game"
+        "StrategyGame"
+      ];
+      extraConfig = {
+        "GenericName[de]" = "Karteneditor";
+      };
     })
   ];
 
@@ -103,13 +140,23 @@ stdenv.mkDerivation (finalAttrs: {
         exit 1
       fi ;;
     esac'
-    for prog in s25client s25edit; do
-      wrapProgram "$out/bin/$prog" \
+    # SDL_APP_ID: the Wayland app_id / X11 class, which would otherwise be
+    # the wrapped binary's name and not match the desktop entries.
+    for prog in s25client:s25rttr s25edit:s25edit; do
+      wrapProgram "$out/bin/''${prog%%:*}" \
+        --set-default SDL_APP_ID "''${prog#*:}" \
         --run 'export RTTR_GAME_DIR="''${RTTR_GAME_DIR:-$HOME/.s25rttr/S2}"' \
         --run "$gameDataCheck"
     done
     install -Dm644 ../tools/release/debian/s25rttr.png \
       "$out/share/icons/hicolor/64x64/apps/s25rttr.png"
+    # The editor only has a Windows .ico (64/48/32/16 px).
+    icotool -x -o . ../external/s25edit/s25edit.ico
+    for png in s25edit_*x*x32.png; do
+      size=''${png#s25edit_*_}
+      size=''${size%x32.png}
+      install -Dm644 "$png" "$out/share/icons/hicolor/$size/apps/s25edit.png"
+    done
   '';
 
   meta = {
