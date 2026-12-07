@@ -22,6 +22,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
 | `openfodder` | [Open Fodder](https://github.com/OpenFodder/openfodder), open-source engine for Cannon Fodder 1 and 2 (bundled magazine demos, **unfree**; full games need the original data) |
 | `openfodder-editor` | [Open Fodder Editor](https://github.com/OpenFodder/editor), campaign and map editor for Open Fodder (master snapshot; needs the retail Cannon Fodder data, the demos are not enough) |
+| `openra-playtest` | [OpenRA](https://www.openra.net/) playtest builds (nixpkgs has only the last stable release); commands `openra-ra-playtest`, `openra-cnc-playtest`, `openra-d2k-playtest`, installable next to nixpkgs' `openra` |
 | `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
 | `s25rttr` | [Return To The Roots](https://www.siedler25.org), open-source remake of The Settlers II (master snapshot like the official builds; binaries `s25client` and the map editor `s25edit`; needs the original game data in `~/.s25rttr/S2`) |
 | `simulide2` | [SimulIDE 2](https://simulide.com/p/download200/), electronic circuit simulator, 2.0.0 development builds (nixpkgs' `simulide` is the stable 1.1.0); binary is `simulide2` |

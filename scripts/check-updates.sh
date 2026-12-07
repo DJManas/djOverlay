@@ -12,12 +12,13 @@ flake="${1:-.}"
 
 # package -> "<kind> <argument>"
 #   release      owner/repo: newest GitHub release, prereleases skipped
-#                (they're test builds), leading "v" dropped
+#                (they're test builds), non-digit tag prefix ("v",
+#                "playtest-") dropped
 #   prerelease   owner/repo: same, prereleases included (OpenApoc
 #                publishes nothing else)
 #                Both take an optional tag regex after owner/repo, for
 #                repos that publish other release series too (DuneCity:
-#                android-v*, v*-mac)
+#                android-v*, v*-mac; OpenRA: release-*)
 #   commit       owner/repo: compare the default branch tip with src.rev
 #   simulide2    -: newest "Sources" zip build on simulide.com
 #   none         reason: not checked
@@ -29,6 +30,7 @@ declare -A checks=(
   [future-cursors]="commit yeyushengfan258/Future-cursors"
   [iso2god-rs]="release iliazeus/iso2god-rs"
   [ja2-stracciatella]="release ja2-stracciatella/ja2-stracciatella"
+  [openra-playtest]="prerelease OpenRA/OpenRA ^playtest-"
   [openapoc]="prerelease OpenApoc/OpenApoc"
   [opend2k]="release OpenD2K/opend2k"
   [openfodder]="release OpenFodder/openfodder"
@@ -105,7 +107,7 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
         jq -er --arg kind "$kind" --arg filter "${tagFilter:-.}" '[.[] | select((.draft | not)
           and ($kind == "prerelease" or (.prerelease | not))
           and (.tag_name | test($filter)))][0].tag_name
-          | ltrimstr("v")'); then
+          | sub("^[^0-9]+"; "")'); then
         report "$name" "$version" error "could not query github.com/$repo"
       # Tracked releases use dotted numbers or an all-digit date.
       elif [[ ! "$latest" =~ ^[0-9]+([.][0-9]+)*$ || ! "$version" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
