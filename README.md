@@ -21,6 +21,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 | `openfodder` | [Open Fodder](https://github.com/OpenFodder/openfodder), open-source engine for Cannon Fodder 1 and 2 (bundled magazine demos, **unfree**; full games need the original data) |
 | `openfodder-editor` | [Open Fodder Editor](https://github.com/OpenFodder/editor), campaign and map editor for Open Fodder (master snapshot; needs the retail Cannon Fodder data, the demos are not enough) |
 | `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
+| `s25rttr` | [Return To The Roots](https://www.siedler25.org), open-source remake of The Settlers II (master snapshot like the official builds; binaries `s25client` and the map editor `s25edit`; needs the original game data in `~/.s25rttr/S2`) |
 | `simulide2` | [SimulIDE 2](https://simulide.com/p/download200/), electronic circuit simulator, 2.0.0 development builds (nixpkgs' `simulide` is the stable 1.1.0); binary is `simulide2` |
 | `steamcleaner` | [SteamCleaner](https://github.com/Solganis/SteamCleaner), GUI that reclaims disk space left by Steam, Epic, EA App, GOG Galaxy and Ubisoft Connect (prebuilt release) |
 | `velocity-next` | [Velocity-Next](https://github.com/Mordaur/Velocity-Next), Qt GUI to browse and edit Xbox 360 files (STFS/GOD packages, FATX drives, ...) |

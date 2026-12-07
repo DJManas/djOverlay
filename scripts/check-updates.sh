@@ -29,6 +29,7 @@ declare -A checks=(
   [openfodder]="release OpenFodder/openfodder"
   [openfodder-editor]="commit OpenFodder/editor"
   [openz]="release playopenz/OpenZ"
+  [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
   [velocity-next]="release Mordaur/Velocity-Next"
