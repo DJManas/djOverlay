@@ -13,6 +13,7 @@ be dropped. Only built and tested on `x86_64-linux`.
 |---|---|
 | `colibri` | [colibri](https://github.com/JustVugg/colibri), inference engine for large MoE models (Vulkan build, `x86-64-v3` CPUs; `colibri.override { arch = "native"; }` for your own CPU) |
 | `crack-attack` | [Crack Attack!](https://aluminumangel.org/attack/), 2002-era OpenGL falling-blocks puzzle game, patched to build with modern GCC |
+| `dunecity` | [DuneCity](https://github.com/dunecity-project/dunecity), Dune Legacy (Dune II remake) combined with a Micropolis-style city simulation; upstream bundles the original Dune II files, this package removes them (copy your own Dune II .PAK files into `~/.config/DuneCity/data`) |
 | `dunedynasty` | [Dune Dynasty](https://github.com/gameflorist/dunedynasty), remaster of Dune II on the OpenDUNE engine (needs the original Dune II 1.07eu data in `~/.local/share/dunedynasty/data`) |
 | `future-cursors` | [Future cursors](https://github.com/yeyushengfan258/Future-cursors), macOS-inspired X cursor theme |
 | `iso2god-rs` | [iso2god-rs](https://github.com/iliazeus/iso2god-rs), converts Xbox 360 ISOs to Games on Demand (GOD) format |

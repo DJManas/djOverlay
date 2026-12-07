@@ -15,12 +15,16 @@ flake="${1:-.}"
 #                (they're test builds), leading "v" dropped
 #   prerelease   owner/repo: same, prereleases included (OpenApoc
 #                publishes nothing else)
+#                Both take an optional tag regex after owner/repo, for
+#                repos that publish other release series too (DuneCity:
+#                android-v*, v*-mac)
 #   commit       owner/repo: compare the default branch tip with src.rev
 #   simulide2    -: newest "Sources" zip build on simulide.com
 #   none         reason: not checked
 declare -A checks=(
   [colibri]="release JustVugg/colibri"
   [crack-attack]="none upstream inactive since 2005, no release feed"
+  [dunecity]="release dunecity-project/dunecity ^v[0-9.]+$"
   [dunedynasty]="release gameflorist/dunedynasty"
   [future-cursors]="commit yeyushengfan258/Future-cursors"
   [iso2god-rs]="release iliazeus/iso2god-rs"
@@ -96,11 +100,13 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
 
   case "$kind" in
     release | prerelease)
-      if ! latest=$(github "repos/$arg/releases?per_page=30" |
-        jq -er --arg kind "$kind" '[.[] | select((.draft | not)
-          and ($kind == "prerelease" or (.prerelease | not)))][0].tag_name
+      read -r repo tagFilter <<<"$arg"
+      if ! latest=$(github "repos/$repo/releases?per_page=30" |
+        jq -er --arg kind "$kind" --arg filter "${tagFilter:-.}" '[.[] | select((.draft | not)
+          and ($kind == "prerelease" or (.prerelease | not))
+          and (.tag_name | test($filter)))][0].tag_name
           | ltrimstr("v")'); then
-        report "$name" "$version" error "could not query github.com/$arg"
+        report "$name" "$version" error "could not query github.com/$repo"
       # Tracked releases use dotted numbers or an all-digit date.
       elif [[ ! "$latest" =~ ^[0-9]+([.][0-9]+)*$ || ! "$version" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
         report "$name" "$version" error "cannot compare upstream tag $latest"
