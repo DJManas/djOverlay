@@ -9,25 +9,47 @@ be dropped. Only built and tested on `x86_64-linux`.
 
 ## Packages
 
+### Games
+
+Complete games, playable without any original game files.
+
 | Package | What it is |
 |---|---|
-| `colibri` | [colibri](https://github.com/JustVugg/colibri), inference engine for large MoE models (Vulkan build, `x86-64-v3` CPUs; `colibri.override { arch = "native"; }` for your own CPU) |
 | `crack-attack` | [Crack Attack!](https://aluminumangel.org/attack/), 2002-era OpenGL falling-blocks puzzle game, patched to build with modern GCC |
+| `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
+| `rapx` | [Red Alert: Project X](https://github.com/heshamhabib/rapx), standalone HD real-time strategy game on a patched OpenRA engine, needs no original game files (pilot version, main snapshot; command `openra-rapx`; ~2.4 GB; **unfree**: a few non-commercial assets) |
+
+### Game engines and remakes
+
+Open-source engines for classic games. They need the original game data unless noted.
+
+| Package | What it is |
+|---|---|
 | `dunecity` | [DuneCity](https://github.com/dunecity-project/dunecity), Dune Legacy (Dune II remake) combined with a Micropolis-style city simulation; upstream bundles the original Dune II files, this package removes them (copy your own Dune II .PAK files into `~/.config/DuneCity/data`) |
 | `dunedynasty` | [Dune Dynasty](https://github.com/gameflorist/dunedynasty), remaster of Dune II on the OpenDUNE engine (needs the original Dune II 1.07eu data in `~/.local/share/dunedynasty/data`) |
-| `future-cursors` | [Future cursors](https://github.com/yeyushengfan258/Future-cursors), macOS-inspired X cursor theme |
-| `iso2god-rs` | [iso2god-rs](https://github.com/iliazeus/iso2god-rs), converts Xbox 360 ISOs to Games on Demand (GOD) format |
 | `ja2-stracciatella` | [JA2 Stracciatella](https://ja2-stracciatella.github.io/), Jagged Alliance 2 engine with community fixes (**unfree** engine license, requires the original game data); replaces nixpkgs' 0.21.0, which is marked broken there |
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
 | `openfodder` | [Open Fodder](https://github.com/OpenFodder/openfodder), open-source engine for Cannon Fodder 1 and 2 (bundled magazine demos, **unfree**; full games need the original data) |
 | `openfodder-editor` | [Open Fodder Editor](https://github.com/OpenFodder/editor), campaign and map editor for Open Fodder (master snapshot; needs the retail Cannon Fodder data, the demos are not enough) |
-| `openra-playtest` | [OpenRA](https://www.openra.net/) playtest builds (nixpkgs has only the last stable release); commands `openra-ra-playtest`, `openra-cnc-playtest`, `openra-d2k-playtest`, installable next to nixpkgs' `openra` |
-| `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
+| `openra-playtest` | [OpenRA](https://www.openra.net/) playtest builds (nixpkgs has only the last stable release); commands `openra-ra-playtest`, `openra-cnc-playtest`, `openra-d2k-playtest`, installable next to nixpkgs' `openra`; downloads the freeware game data itself on first start |
 | `s25rttr` | [Return To The Roots](https://www.siedler25.org), open-source remake of The Settlers II (master snapshot like the official builds; binaries `s25client` and the map editor `s25edit`; needs the original game data in `~/.s25rttr/S2`) |
+
+### Xbox 360 tools
+
+| Package | What it is |
+|---|---|
+| `iso2god-rs` | [iso2god-rs](https://github.com/iliazeus/iso2god-rs), converts Xbox 360 ISOs to Games on Demand (GOD) format |
+| `velocity-next` | [Velocity-Next](https://github.com/Mordaur/Velocity-Next), Qt GUI to browse and edit Xbox 360 files (STFS/GOD packages, FATX drives, ...) |
+
+### Other
+
+| Package | What it is |
+|---|---|
+| `colibri` | [colibri](https://github.com/JustVugg/colibri), inference engine for large MoE models (Vulkan build, `x86-64-v3` CPUs; `colibri.override { arch = "native"; }` for your own CPU) |
+| `future-cursors` | [Future cursors](https://github.com/yeyushengfan258/Future-cursors), macOS-inspired X cursor theme |
 | `simulide2` | [SimulIDE 2](https://simulide.com/p/download200/), electronic circuit simulator, 2.0.0 development builds (nixpkgs' `simulide` is the stable 1.1.0); binary is `simulide2` |
 | `steamcleaner` | [SteamCleaner](https://github.com/Solganis/SteamCleaner), GUI that reclaims disk space left by Steam, Epic, EA App, GOG Galaxy and Ubisoft Connect (prebuilt release) |
-| `velocity-next` | [Velocity-Next](https://github.com/Mordaur/Velocity-Next), Qt GUI to browse and edit Xbox 360 files (STFS/GOD packages, FATX drives, ...) |
 | `zed-platformio` | [zed-platformio](https://github.com/igor-mauricio/zed-platformio), PlatformIO helper CLI for the Zed editor (needs `pio` on PATH) |
 
 ## Usage
