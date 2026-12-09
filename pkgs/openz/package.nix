@@ -14,6 +14,12 @@
   makeWrapper,
   copyDesktopItems,
   makeDesktopItem,
+  writeShellApplication,
+  coreutils,
+  curl,
+  gnugrep,
+  gnused,
+  jq,
   zlib,
   cairo,
   pango,
@@ -61,20 +67,9 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "openz";
   version = "1.5";
 
-  srcs =
-    let
-      baseUrl = "https://github.com/playopenz/OpenZ/releases/download/v${finalAttrs.version}";
-    in
-    [
-      (fetchurl {
-        url = "${baseUrl}/${finalAttrs.sourceRoot}_part1_of_2.tar.xz";
-        hash = "sha256-LJlQmCKq1z6ebLhkeezAfTV42gVqyn+iRV1drws5kUA=";
-      })
-      (fetchurl {
-        url = "${baseUrl}/${finalAttrs.sourceRoot}_part2_of_2.tar.xz";
-        hash = "sha256-/lxP1+MDyvbtbW6A1n7QWBgws87msZKlrw3dJG9uUY0=";
-      })
-    ];
+  # Named (not an anonymous list) so the update script can address each
+  # part; attrValues keeps them in part1, part2 order.
+  srcs = lib.attrValues finalAttrs.passthru.sources;
   sourceRoot = "OpenZ_${finalAttrs.version}_linux_EXPERIMENTAL";
 
   nativeBuildInputs = [
@@ -138,6 +133,39 @@ stdenv.mkDerivation (finalAttrs: {
 
     runHook postInstall
   '';
+
+  passthru = {
+    sources =
+      let
+        baseUrl = "https://github.com/playopenz/OpenZ/releases/download/v${finalAttrs.version}";
+      in
+      {
+        part1 = fetchurl {
+          url = "${baseUrl}/${finalAttrs.sourceRoot}_part1_of_2.tar.xz";
+          hash = "sha256-LJlQmCKq1z6ebLhkeezAfTV42gVqyn+iRV1drws5kUA=";
+        };
+        part2 = fetchurl {
+          url = "${baseUrl}/${finalAttrs.sourceRoot}_part2_of_2.tar.xz";
+          hash = "sha256-/lxP1+MDyvbtbW6A1n7QWBgws87msZKlrw3dJG9uUY0=";
+        };
+      };
+
+    # nix-update can't handle two sources (it only reads `src`), so
+    # `nix run .#update -- openz` runs this instead (--use-update-script).
+    # Hashes come from upstream's RELEASE_SHA256.txt instead of downloading
+    # 5 GB; the fixed-output fetch still verifies them at build time.
+    updateScript = lib.getExe (writeShellApplication {
+      name = "openz-update";
+      runtimeInputs = [
+        coreutils
+        curl
+        gnugrep
+        gnused
+        jq
+      ];
+      text = builtins.readFile ./update.sh;
+    });
+  };
 
   meta = {
     description = "Fan-made 3D remake of the real-time strategy game Z (prebuilt, experimental Linux build)";

@@ -50,6 +50,9 @@
           # flag, so nix-update guesses from the tag name and takes e.g.
           # opend2k's v0.0.6-test1 as stable. The API marks prereleases.
           # --nightly: include prereleases (nix-update's --version=unstable).
+          # --use-update-script: packages nix-update can't handle itself
+          # (e.g. openz, two sources) carry a passthru.updateScript; others
+          # take the normal path. --nightly/--version don't reach such scripts.
           text = ''
             if [[ ! -f flake.nix || ! -d pkgs ]]; then
               echo "update: run this from the djOverlay repository root" >&2
@@ -80,7 +83,7 @@
               echo "update: use either --nightly or --version" >&2
               exit 2
             fi
-            exec nix-update --flake --use-github-releases "''${args[@]}"
+            exec nix-update --flake --use-github-releases --use-update-script "''${args[@]}"
           '';
         };
     in
