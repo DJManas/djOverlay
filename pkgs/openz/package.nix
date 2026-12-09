@@ -65,7 +65,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openz";
-  version = "1.5";
+  version = "1.6";
 
   # Named (not an anonymous list) so the update script can address each
   # part; attrValues keeps them in part1, part2 order.
@@ -142,11 +142,11 @@ stdenv.mkDerivation (finalAttrs: {
       {
         part1 = fetchurl {
           url = "${baseUrl}/${finalAttrs.sourceRoot}_part1_of_2.tar.xz";
-          hash = "sha256-LJlQmCKq1z6ebLhkeezAfTV42gVqyn+iRV1drws5kUA=";
+          hash = "sha256-x1hXv6+wDsZVOz9qHgGKrSvaYErx4ECm/nfqaWD8OY8=";
         };
         part2 = fetchurl {
           url = "${baseUrl}/${finalAttrs.sourceRoot}_part2_of_2.tar.xz";
-          hash = "sha256-/lxP1+MDyvbtbW6A1n7QWBgws87msZKlrw3dJG9uUY0=";
+          hash = "sha256-jYbLHfUl1uBNKbOVLmM1gVlEURbkiKJxxv3zEKtwbg4=";
         };
       };
 
