@@ -33,7 +33,16 @@ Open-source engines for classic games. They need the original game data unless n
 | `openfodder` | [Open Fodder](https://github.com/OpenFodder/openfodder), open-source engine for Cannon Fodder 1 and 2 (bundled magazine demos, **unfree**; full games need the original data) |
 | `openfodder-editor` | [Open Fodder Editor](https://github.com/OpenFodder/editor), campaign and map editor for Open Fodder (master snapshot; needs the retail Cannon Fodder data, the demos are not enough) |
 | `openra-playtest` | [OpenRA](https://www.openra.net/) playtest builds (nixpkgs has only the last stable release); commands `openra-ra-playtest`, `openra-cnc-playtest`, `openra-d2k-playtest`, installable next to nixpkgs' `openra`; downloads the freeware game data itself on first start |
+| `reg2` | [reG2](https://github.com/reG2-project/reG2), GTA2 rebuilt natively from its decompiled source, with widescreen, smooth frame rates, a new options menu, gamepad support and new online multiplayer (**unfree**: the reconstructed game code is not licensed; on first start it copies the data from your GTA2 folder, disc image or the free 2004 Rockstar Classics installer into `~/.local/share/reG2`) |
 | `s25rttr` | [Return To The Roots](https://www.siedler25.org), open-source remake of The Settlers II (master snapshot like the official builds; binaries `s25client` and the map editor `s25edit`; needs the original game data in `~/.s25rttr/S2`) |
+
+**reg2 crashes:** this build differs from upstream's (Nix compiler hardening, a source patch in `pkgs/reg2/`), so a crash may come from the packaging rather than from reG2 itself. Report it in [this repository's issues](https://github.com/DJManas/djOverlay/issues) first, not upstream. Attach the crash report and the terminal output of `reg2`:
+
+```sh
+coredumpctl -1 info --no-pager .reg2-wrapped > reg2-crash.txt
+```
+
+The report contains your hostname, user name and paths: check it before posting.
 
 ### Xbox 360 tools
 

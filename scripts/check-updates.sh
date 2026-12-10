@@ -37,6 +37,7 @@ declare -A checks=(
   [openfodder-editor]="commit OpenFodder/editor"
   [openz]="release playopenz/OpenZ"
   [rapx]="commit heshamhabib/rapx"
+  [reg2]="release reG2-project/reG2"
   [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"

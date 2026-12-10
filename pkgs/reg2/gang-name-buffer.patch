@@ -1,0 +1,15 @@
+--- a/Source/Gang.hpp	2026-12-10 09:02:44.172852816 +0100
++++ b/Source/Gang.hpp	2026-12-10 09:02:44.206083086 +0100
+@@ -104,10 +104,8 @@
+ 
+     bool mUsed; // 0x0
+     u8 mGangIdx; // 0x1
+-    char_type mName[4]; // 0x2
+-    char_type mUnused6; // 0x6
+-    char_type mUnused7; // 0x7
+-    u32 mUnused8[62]; // 0x8
++    // The name runs to 0x100: the original copies a zone's whole gang name here.
++    char_type mName[0xFE]; // 0x2
+     char_type mUnused100; // 0x100
+     char_type mRemap; // 0x101
+     char_type mUnused102; // 0x102
