@@ -11,6 +11,7 @@
 # Settings > Import Data) and pick an installed SimCity 2000 folder (GOG:
 # the installed game), extracted files or a mounted CD. Imported data,
 # settings and cities are in ~/.local/share/godot/app_userdata/OpenSC2K.
+# `opensc2k` runs on native Wayland in a Wayland session, else on X11.
 {
   lib,
   stdenv,
@@ -23,6 +24,7 @@
   fluidsynth,
   copyDesktopItems,
   makeDesktopItem,
+  runtimeShell,
 }:
 
 let
@@ -111,7 +113,25 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p "$out/libexec/opensc2k" "$out/bin"
     cp -r export/. "$out/libexec/opensc2k/"
     install -Dm644 ${soundfont} "$out/libexec/opensc2k/FluidR3Mono_GM.sf3"
-    ln -s "$out/libexec/opensc2k/OpenSC2K.x86_64" "$out/bin/opensc2k"
+    # Godot uses X11 unless told otherwise (XWayland in a Wayland session).
+    # Native Wayland when the session has it; an explicit --display-driver
+    # on the command line wins.
+    install -Dm755 /dev/stdin "$out/bin/opensc2k" <<'SCRIPT'
+    #!@shell@
+    driver=()
+    if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+      driver=(--display-driver wayland)
+      for arg in "$@"; do
+        case "$arg" in
+          --display-driver | --display-driver=*) driver=() ;;
+        esac
+      done
+    fi
+    exec "@out@/libexec/opensc2k/OpenSC2K.x86_64" "''${driver[@]}" "$@"
+    SCRIPT
+    substituteInPlace "$out/bin/opensc2k" \
+      --replace-fail '@shell@' '${runtimeShell}' \
+      --replace-fail '@out@' "$out"
     install -Dm644 game/assets/icons/OpenSC2K.png "$out/share/icons/hicolor/256x256/apps/opensc2k.png"
     mkdir -p "$out/share/doc/opensc2k"
     cp -r LICENSE THIRD_PARTY_NOTICES.md game/assets/licenses "$out/share/doc/opensc2k/"
