@@ -27,6 +27,7 @@ declare -A checks=(
   [crack-attack]="none upstream inactive since 2005, no release feed"
   [dunecity]="release dunecity-project/dunecity ^v[0-9.]+$"
   [dunedynasty]="release gameflorist/dunedynasty"
+  [freeserf]="commit freeserf/freeserf"
   [future-cursors]="commit yeyushengfan258/Future-cursors"
   [iso2god-rs]="release iliazeus/iso2god-rs"
   [ja2-stracciatella]="release ja2-stracciatella/ja2-stracciatella"

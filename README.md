@@ -27,6 +27,7 @@ Open-source engines for classic games. They need the original game data unless n
 |---|---|
 | `dunecity` | [DuneCity](https://github.com/dunecity-project/dunecity), Dune Legacy (Dune II remake) combined with a Micropolis-style city simulation; upstream bundles the original Dune II files, this package removes them (copy your own Dune II .PAK files into `~/.config/DuneCity/data`) |
 | `dunedynasty` | [Dune Dynasty](https://github.com/gameflorist/dunedynasty), remaster of Dune II on the OpenDUNE engine (needs the original Dune II 1.07eu data in `~/.local/share/dunedynasty/data`) |
+| `freeserf` | [Freeserf](https://github.com/freeserf/freeserf), open-source remake of The Settlers 1 / Serf City (master snapshot, many fixes since the v0.5 release; needs the DOS `SPAE.PA` (or SPAD/SPAF/SPAU) or the Amiga data files in `~/.local/share/freeserf`, where settings and saves go too) |
 | `ja2-stracciatella` | [JA2 Stracciatella](https://ja2-stracciatella.github.io/), Jagged Alliance 2 engine with community fixes (**unfree** engine license, requires the original game data); replaces nixpkgs' 0.21.0, which is marked broken there |
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
