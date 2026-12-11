@@ -35,6 +35,7 @@ declare -A checks=(
   [opend2k]="release OpenD2K/opend2k"
   [openfodder]="release OpenFodder/openfodder"
   [openfodder-editor]="commit OpenFodder/editor"
+  [openjazz]="release AlisterT/openjazz"
   [openz]="release playopenz/OpenZ"
   [rapx]="commit heshamhabib/rapx"
   [reg2]="release reG2-project/reG2"
