@@ -45,6 +45,7 @@ declare -A checks=(
   [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
+  [trx-tombraider]="release LostArtefacts/TRX ^trx-"
   [velocity-next]="release Mordaur/Velocity-Next"
   [zed-platformio]="commit igor-mauricio/zed-platformio"
 )
