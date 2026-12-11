@@ -39,6 +39,7 @@ declare -A checks=(
   [openz]="release playopenz/OpenZ"
   [rapx]="commit heshamhabib/rapx"
   [reg2]="release reG2-project/reG2"
+  [relive]="release AliveTeam/alive_reversing ^github-v"
   [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
