@@ -1,0 +1,65 @@
+diff -ru a/cmake/get_qt.cmake b/cmake/get_qt.cmake
+--- a/cmake/get_qt.cmake	2026-12-12 14:16:32.914118056 +0100
++++ b/cmake/get_qt.cmake	2026-12-12 14:16:38.737470241 +0100
+@@ -3,7 +3,7 @@
+ set( CMAKE_AUTOUIC ON )
+ 
+ find_package(
+-        Qt5
++        Qt6
+         COMPONENTS Core Gui Widgets Network LinguistTools
+         REQUIRED
+ )
+diff -ru a/src/launcher/CMakeLists.txt b/src/launcher/CMakeLists.txt
+--- a/src/launcher/CMakeLists.txt	2026-12-12 14:16:32.921118074 +0100
++++ b/src/launcher/CMakeLists.txt	2026-12-12 14:16:38.740029388 +0100
+@@ -45,16 +45,16 @@
+ file( RENAME ${_lang_list_tmp} ${CMAKE_CURRENT_SOURCE_DIR}/languages.h )
+ 
+ set_source_files_properties( ${TS_FILES} PROPERTIES OUTPUT_LOCATION "${CMAKE_SOURCE_DIR}/share/i18n" )
+-qt5_create_translation( QM_FILES ${LAUNCHER_SRCS} ${TS_FILES} )
+-qt5_add_translation( QM_FILES ${TS_FILES} )
++qt6_create_translation( QM_FILES ${LAUNCHER_SRCS} ${TS_FILES} )
++qt6_add_translation( QM_FILES ${TS_FILES} )
+ 
+ add_library( launcher STATIC ${LAUNCHER_SRCS} ${QM_FILES} )
+ 
+ target_link_libraries(
+         launcher
+         PRIVATE
+-        Qt5::Widgets
+-        Qt5::Network
++        Qt6::Widgets
++        Qt6::Network
+         shared
+         Boost::headers
+         Boost::log
+diff -ru a/src/launcher/mainwindow.cpp b/src/launcher/mainwindow.cpp
+--- a/src/launcher/mainwindow.cpp	2026-12-12 14:16:32.928118092 +0100
++++ b/src/launcher/mainwindow.cpp	2026-12-12 14:16:38.744133238 +0100
+@@ -35,6 +35,7 @@
+ #include <QFileDialog>
+ #include <QMessageBox>
+ #include <QNetworkRequest>
++#include <QRegularExpression>
+ #include <QSettings>
+ #include <set>
+ #include <vector>
+@@ -1109,7 +1110,7 @@
+     return;
+   }
+ 
+-  if(!QRegExp{"[a-f0-9]{32}"}.exactMatch(ui->authToken->text()))
++  if(!QRegularExpression{QRegularExpression::anchoredPattern("[a-f0-9]{32}")}.match(ui->authToken->text()).hasMatch())
+   {
+     QMessageBox::warning(
+       this,
+@@ -1118,7 +1119,7 @@
+     return;
+   }
+ 
+-  if(!QRegExp{"[a-f0-9]{32}"}.exactMatch(ui->sessionId->text()))
++  if(!QRegularExpression{QRegularExpression::anchoredPattern("[a-f0-9]{32}")}.match(ui->sessionId->text()).hasMatch())
+   {
+     QMessageBox::warning(
+       this, tr("Invalid Connection Settings"), tr("Invalid session ID, make sure you copied it from the website."));

@@ -24,6 +24,7 @@ flake="${1:-.}"
 #   none         reason: not checked
 declare -A checks=(
   [colibri]="release JustVugg/colibri"
+  [croftengine]="commit stohrendorf/CroftEngine"
   [crack-attack]="none upstream inactive since 2005, no release feed"
   [dunecity]="release dunecity-project/dunecity ^v[0-9.]+$"
   [dunedynasty]="release gameflorist/dunedynasty"
