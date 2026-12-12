@@ -1,0 +1,16 @@
+--- a/engine/src/system/sdl/system_sdl.cpp	2026-12-12 16:31:15.730884760 +0100
++++ b/engine/src/system/sdl/system_sdl.cpp	2026-12-12 16:31:15.747999862 +0100
+@@ -398,6 +398,13 @@
+         case SDL_QUIT:
+             evtOut.quit.type = EVT_QUIT;
+             break;
++        case SDL_WINDOWEVENT:
++            // The final window size may arrive after startup (Wayland
++            // fullscreen, tiling compositors): recompute the viewport.
++            if (evtIn.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
++                setNativeAspectRatio(nativeAspectRatio_);
++            }
++            break;
+         case SDL_TEXTINPUT:
+             {
+             evtOut.key.type = EVT_KEY_DOWN;
