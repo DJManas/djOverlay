@@ -28,7 +28,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "openfodder-editor";
-  version = "0-unstable-2026-12-02";
+  version = "2.0";
 
   # Submodules: the engine (Dependencies/OpenFodder) and its Run data.
   src = fetchFromGitHub {
