@@ -28,15 +28,15 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "openfodder-editor";
-  version = "2.0";
+  version = "2.0-unstable-2026-12-12";
 
   # Submodules: the engine (Dependencies/OpenFodder) and its Run data.
   src = fetchFromGitHub {
     owner = "OpenFodder";
     repo = "editor";
-    rev = "130eb2ee2c926eb7167af8e147ee3fe48f044889";
+    rev = "e640e6f6a04d4d058ff80df60efa579f8e97a1d3";
     fetchSubmodules = true;
-    hash = "sha256-ieUilsZyeFtNqHjTeOE06zdFK/vJ9sbxfVvEUINrOhY=";
+    hash = "sha256-E+Y81ODaRNS8n86gTE5dUggmDJ9LM3WrYw47+MaKzV0=";
   };
 
   nativeBuildInputs = [
