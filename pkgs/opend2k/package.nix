@@ -21,13 +21,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "opend2k";
-  version = "0.0.5";
+  version = "0.0.6";
 
   src = fetchFromGitHub {
     owner = "OpenD2K";
     repo = "opend2k";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-TJGM09r9ai29sPePjRDNIA2tiEYnLz/ye6wLQi160bs=";
+    hash = "sha256-37l1DHxphJQWj0hkFFUx3vntkxKh4J1Yp4O5M3topPw=";
   };
 
   nativeBuildInputs = [
