@@ -78,7 +78,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "dunecity-project";
     repo = "dunecity";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-kOjfgSG6cjAfEGeXDbbkVI2e/rdIBy28CHEEQ7eor5Y=";
+    hash = "sha256-q9zBYjImEtAejg9qqXYCz0RovIBUlb0Af5u79nBkMVA=";
   };
 
   nativeBuildInputs = [
