@@ -58,6 +58,17 @@ buildDotnetModule (finalAttrs: {
   postPatch = ''
     substituteInPlace engine/Directory.Build.props \
       --replace-fail ">net6.0<" ">net8.0<"
+
+    # Upstream bug (since the weather detail setting): a plain Label with
+    # TooltipContainer/TooltipText, which labels don't have (LabelWithTooltip
+    # takes its text from code only), so opening Settings crashes ("Missing
+    # field `TooltipContainer` on `LabelWidget`"). The dropdown below shows
+    # the same tooltip: drop the label's two lines. Remove this once
+    # upstream fixes it (the grep fails when the label has no tooltip).
+    grep -A5 "Label@PX_WEATHER_DETAIL_LABEL:" mods/rapx/chrome/settings-display.yaml |
+      grep -q "TooltipContainer:"
+    sed -i '/Label@PX_WEATHER_DETAIL_LABEL:/,/DropDownButton@PX_WEATHER_DETAIL_DROPDOWN:/{/Tooltip\(Container\|Text\):/d}' \
+      mods/rapx/chrome/settings-display.yaml
   '';
 
   useAppHost = false;
