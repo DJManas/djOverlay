@@ -71,6 +71,6 @@ jobs:
               pkgs = import flake.inputs.nixpkgs {
                 system = "x86_64-linux";
                 overlays = [ flake.overlays.default ];
-                config.allowUnfreePredicate = pkg: builtins.elem pkg.pname [ "ja2-stracciatella" "openfodder" "openz" "rapx" "reg2" "relive" "trx-tombraider" ];
+                config.allowUnfreePredicate = pkg: builtins.elem pkg.pname [ "ja2-stracciatella" "openfodder" "openz" "rapx" "reg2" "relive" "remc2" "trx-tombraider" ];
               };
             in pkgs.${builtins.getEnv "PACKAGE"}'
