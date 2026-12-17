@@ -119,8 +119,12 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
           and (.tag_name | test($filter)))][0].tag_name
           | sub("^[^0-9]+"; "")'); then
         report "$name" "$version" error "could not query github.com/$repo"
-      # Tracked releases use dotted numbers or an all-digit date.
-      elif [[ ! "$latest" =~ ^[0-9]+([.][0-9]+)*$ || ! "$version" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
+      # Tracked releases use dotted numbers or an all-digit date, optionally
+      # with a suffix (remc2: 0.9.23.0-alpha-stable-mc1-hw-mc2); sort -V
+      # orders by the number first, so only two tags with the same number
+      # are compared by their suffix text.
+      elif [[ ! "$latest" =~ ^[0-9]+([.][0-9]+)*(-[0-9A-Za-z.-]+)?$ ||
+              ! "$version" =~ ^[0-9]+([.][0-9]+)*(-[0-9A-Za-z.-]+)?$ ]]; then
         report "$name" "$version" error "cannot compare upstream tag $latest"
       else
         report_version "$name" "$version" "$version" "$latest" ""
