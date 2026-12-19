@@ -37,8 +37,8 @@ buildDotnetModule (finalAttrs: {
   src = fetchFromGitHub {
     owner = "heshamhabib";
     repo = "rapx";
-    rev = "0a27a5dc0f04f236c86df5b50ad9ff88605816f7";
-    hash = "sha256-a5IhLlFtysFPj1RxuYDflGskh7fwxFaFAH1iPayqNIo=";
+    rev = "3ba0e06233b28783e00631d0715c4bfecaca7af8";
+    hash = "sha256-y/7VjO25ctF2oUdXWga2uTwGDO6Mc1j+ArQ+9hO59e8=";
     # Art sources (Blender/Python) and the website are not needed to build
     # or play; drop them to keep the source closure smaller.
     postFetch = ''
