@@ -72,13 +72,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "dunecity";
-  version = "1.0.888";
+  version = "1.0.889";
 
   src = fetchFromGitHub {
     owner = "dunecity-project";
     repo = "dunecity";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4I1pOAeXR0LvZb5UPrt2vEPwo6dH+RXwPsv/I/AKy+c=";
+    hash = "sha256-Hnh8Y+b899kfPGeR3pabqNQIjddKKCQ9wZ4866Ec0RI=";
   };
 
   nativeBuildInputs = [
