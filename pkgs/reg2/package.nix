@@ -36,7 +36,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "reg2";
-  version = "0.10.0";
+  version = "0.10.1";
 
   # The submodules are tools for the matching VC6 build only.
   src = fetchFromGitHub {
@@ -48,7 +48,7 @@ stdenv.mkDerivation (finalAttrs: {
       git -C "$out" rev-parse HEAD > "$out/COMMIT"
       rm -rf "$out/.git"
     '';
-    hash = "sha256-O906SAlY4i2Yl9QVNjBTX0vWjySTS0thFqWLmgPaEHw=";
+    hash = "sha256-34q8U7zVml3VWT3GWtulhtiXjPBCCnclGfeIFm34Pt8=";
   };
 
   cmakeDir = "../port";
