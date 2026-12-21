@@ -32,13 +32,13 @@ let
 in
 buildDotnetModule (finalAttrs: {
   pname = "rapx";
-  version = "0-unstable-2026-12-19";
+  version = "0-unstable-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "heshamhabib";
     repo = "rapx";
-    rev = "3ba0e06233b28783e00631d0715c4bfecaca7af8";
-    hash = "sha256-y/7VjO25ctF2oUdXWga2uTwGDO6Mc1j+ArQ+9hO59e8=";
+    rev = "6382edaf05c260dee6adb0ccc0b5c02a5544f372";
+    hash = "sha256-t8PULhTBgpra7mHRZMWwoXsuwLXYMZBEkOcTDgtfbYM=";
     # Art sources (Blender/Python) and the website are not needed to build
     # or play; drop them to keep the source closure smaller.
     postFetch = ''
