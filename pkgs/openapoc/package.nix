@@ -32,7 +32,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "openapoc";
-  version = "20261205";
+  version = "20261223";
 
   # Submodules are required: physfs is a patched fork (ISO reading), and
   # the rest (glm, pugixml, libsmacker, miniz, lodepng, fmt, magic_enum)
@@ -42,7 +42,7 @@ stdenv.mkDerivation (finalAttrs: {
     repo = "OpenApoc";
     tag = finalAttrs.version;
     fetchSubmodules = true;
-    hash = "sha256-DczioRosPjWnSeWmBtJf+EKTOaeSwrxR0sFHqOgTZtI=";
+    hash = "sha256-/GcqrkT4WzsAoySpXfG+TQv0N0CewGby36ai0B/g3Lg=";
   };
 
   nativeBuildInputs = [
