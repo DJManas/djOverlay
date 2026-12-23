@@ -1,54 +1,58 @@
-# Bumps pkgs/openz/package.nix to the latest stable OpenZ release and pins
-# both Linux tarball hashes.
+# Bumps pkgs/openz/package.nix to the newest stable OpenZ release that has a
+# Linux build, and pins the hashes of all its parts.
 # Run from the djOverlay repository root (the `update` app checks this).
 
 file=pkgs/openz/package.nix
 repo=playopenz/OpenZ
 
-# Needs $newVersion and $sums (set below).
-sriFor() {
-  local name="OpenZ_${newVersion}_linux_EXPERIMENTAL_$1_of_2.tar.xz" hex
-  hex=$(grep -E "^[0-9a-f]{64} +\*?$name\$" <<<"$sums" | cut -d' ' -f1 || true)
-  if [[ -z "$hex" ]]; then
-    echo "openz-update: $name not in RELEASE_SHA256.txt (asset layout changed?)" >&2
-    exit 1
-  fi
-  # basenc --base16 wants upper-case hex.
-  echo "sha256-$(tr a-f A-F <<<"$hex" | tr -d "\n" | basenc --base16 -d | base64 -w0)"
+die() {
+  echo "openz-update: $*" >&2
+  exit 1
 }
 
-if [[ ! -f "$file" ]]; then
-  echo "openz-update: $file not found; run from the djOverlay repository root" >&2
-  exit 1
-fi
-
-# /releases/latest skips prereleases and drafts.
-tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | jq -r .tag_name)
-newVersion="${tag#v}"
+[[ -f "$file" ]] || die "$file not found; run from the djOverlay repository root"
 
 oldVersion=$(sed -n 's/^  version = "\(.*\)";$/\1/p' "$file")
-if [[ -z "$oldVersion" ]]; then
-  echo "openz-update: no version line found in $file" >&2
-  exit 1
+[[ -n "$oldVersion" ]] || die "no version line found in $file"
+
+# Not /releases/latest: some releases are for Windows only (1.7.1).
+auth=()
+if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+  auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
 fi
+releases=$(curl -fsSL "${auth[@]}" "https://api.github.com/repos/$repo/releases?per_page=30") ||
+  die "could not query the GitHub API (rate limit? set GITHUB_TOKEN)"
+tag=$(jq -r '[.[] | select((.draft or .prerelease | not)
+  and any(.assets[]; .name | test("_linux_.*part1_of_")))][0].tag_name // empty' <<<"$releases")
+[[ -n "$tag" ]] || die "no release with a Linux build found"
+newVersion="${tag#v}"
+
 if [[ "$newVersion" == "$oldVersion" ]]; then
   echo "openz-update: already at $oldVersion"
   exit 0
 fi
 
-sums=$(curl -fsSL "https://github.com/$repo/releases/download/v$newVersion/RELEASE_SHA256.txt")
+sums=$(curl -fsSL "https://github.com/$repo/releases/download/$tag/RELEASE_SHA256.txt")
 
-part1=$(sriFor part1)
-part2=$(sriFor part2)
+prefix="OpenZ_${newVersion}_linux_part"
+count=$(sed -nE "s/^[0-9a-f]{64} +\*?${prefix}1_of_([0-9]+)\.tar\.xz\$/\1/p" <<<"$sums")
+[[ -n "$count" ]] || die "${prefix}1_of_N.tar.xz not in RELEASE_SHA256.txt (asset layout changed?)"
 
+hashes=""
+for ((i = 1; i <= count; i++)); do
+  name="${prefix}${i}_of_${count}.tar.xz"
+  hex=$(sed -nE "s/^([0-9a-f]{64}) +\*?${name}\$/\1/p" <<<"$sums")
+  [[ -n "$hex" ]] || die "$name not in RELEASE_SHA256.txt (asset layout changed?)"
+  # basenc --base16 wants upper-case hex.
+  sri="sha256-$(tr a-f A-F <<<"$hex" | tr -d "\n" | basenc --base16 -d | base64 -w0)"
+  hashes+="    \"$sri\"\\n"
+done
+
+# Replace everything between `partHashes = [` and its `];`.
 sed -i \
   -e "s|^  version = \"$oldVersion\";\$|  version = \"$newVersion\";|" \
-  -e "/_part1_of_2\.tar\.xz\";\$/{n;s|hash = \".*\";|hash = \"$part1\";|}" \
-  -e "/_part2_of_2\.tar\.xz\";\$/{n;s|hash = \".*\";|hash = \"$part2\";|}" \
+  -e "/^  partHashes = \[\$/,/^  \];\$/{/^    \"/d;s|^  \];\$|${hashes}  ];|}" \
   "$file"
 
-if ! grep -qF "$part1" "$file" || ! grep -qF "$part2" "$file"; then
-  echo "openz-update: failed to write hashes into $file" >&2
-  exit 1
-fi
+[[ $(grep -c '^    "sha256-' "$file") -eq "$count" ]] || die "failed to write hashes into $file"
 echo "openz-update: $oldVersion -> $newVersion"

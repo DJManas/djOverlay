@@ -16,7 +16,7 @@ Complete games, playable without any original game files.
 | Package | What it is |
 |---|---|
 | `crack-attack` | [Crack Attack!](https://aluminumangel.org/attack/), 2002-era OpenGL falling-blocks puzzle game, patched to build with modern GCC |
-| `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5 GB; **unfree**: non-commercial assets) |
+| `openz` | [OpenZ](https://github.com/playopenz/OpenZ), fan-made 3D remake of Z (prebuilt experimental Linux build, ~5.5 GB download; **unfree**: non-commercial assets) |
 | `rapx` | [Red Alert: Project X](https://github.com/heshamhabib/rapx), standalone HD real-time strategy game on a patched OpenRA engine, needs no original game files (pilot version, main snapshot; command `openra-rapx`; ~2.4 GB; **unfree**: a few non-commercial assets) |
 | `ufo-alien-atak` | [UFO Alien Atak](https://github.com/KarelMazanek/UFO-Alien-Atak-OpenSource), Czech UFO defense strategy game (C++/SDL2 port of the original HTML game) with the UAA Mapeditor (development version: tactical combat, mission evaluation and Graphs are unfinished upstream; **unfree**: the music is all rights reserved). Commands `ufo-alien-atak` and `uaa-mapeditor`; saves in `~/.local/share/UFOAlienAtak/NativeDev`, editor maps in `~/.local/share/ufo-alien-atak/maps` |
 

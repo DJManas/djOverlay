@@ -1,8 +1,8 @@
 # playopenz/OpenZ -- fan-made 3D remake of Z (The Bitmap Brothers, 1996).
 # Made in Unity: the GitHub repo only has the C# scripts (the Unity project
 # needs the proprietary editor to build), so this repackages the official
-# prebuilt Linux release (marked EXPERIMENTAL by upstream), shipped as two
-# tarballs that unpack into one folder.
+# prebuilt Linux release (experimental, says upstream), shipped as one
+# .tar.xz cut into parts.
 #
 # Settings, saves and Player.log live in ~/.config/unity3d/OpenZ/OpenZ/, so
 # running straight from the read-only store works.
@@ -43,6 +43,13 @@
 }:
 
 let
+  # One per part, in order; written by update.sh.
+  partHashes = [
+    "sha256-Zo78/cEgk2rqSs4Dbb11rjj4OYxWoH0LzAGWweGRqX0="
+    "sha256-l3oM4v22opKsVKQLjFofGeeG6CDCWmzakVqAyQIp/bQ="
+    "sha256-Qj93/o8BujgGAYqM0HG9RqsLxeEqUpFMoC2YGD9PR9I="
+  ];
+
   # Unity dlopen()s these at runtime instead of linking them, so
   # autoPatchelfHook can't see them; added to RPATH via runtimeDependencies.
   runtimeLibs = [
@@ -65,12 +72,24 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openz";
-  version = "1.6";
+  version = "1.7";
 
-  # Named (not an anonymous list) so the update script can address each
-  # part; attrValues keeps them in part1, part2 order.
-  srcs = lib.attrValues finalAttrs.passthru.sources;
-  sourceRoot = "OpenZ_${finalAttrs.version}_linux_EXPERIMENTAL";
+  srcs = lib.imap1 (
+    i: hash:
+    fetchurl {
+      url = "https://github.com/playopenz/OpenZ/releases/download/v${finalAttrs.version}/${finalAttrs.sourceRoot}_part${toString i}_of_${toString (lib.length partHashes)}.tar.xz";
+      inherit hash;
+    }
+  ) partHashes;
+  sourceRoot = "OpenZ_${finalAttrs.version}_linux";
+
+  # The parts are pieces of a single archive, not archives of their own.
+  unpackPhase = ''
+    runHook preUnpack
+    cat $srcs | xz -dc | tar -xf -
+    chmod -R u+w "$sourceRoot"
+    runHook postUnpack
+  '';
 
   nativeBuildInputs = [
     autoPatchelfHook
@@ -135,22 +154,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
-    sources =
-      let
-        baseUrl = "https://github.com/playopenz/OpenZ/releases/download/v${finalAttrs.version}";
-      in
-      {
-        part1 = fetchurl {
-          url = "${baseUrl}/${finalAttrs.sourceRoot}_part1_of_2.tar.xz";
-          hash = "sha256-x1hXv6+wDsZVOz9qHgGKrSvaYErx4ECm/nfqaWD8OY8=";
-        };
-        part2 = fetchurl {
-          url = "${baseUrl}/${finalAttrs.sourceRoot}_part2_of_2.tar.xz";
-          hash = "sha256-jYbLHfUl1uBNKbOVLmM1gVlEURbkiKJxxv3zEKtwbg4=";
-        };
-      };
-
-    # nix-update can't handle two sources (it only reads `src`), so
+    # nix-update can't handle several sources (it only reads `src`), so
     # `nix run .#update -- openz` runs this instead (--use-update-script).
     # Hashes come from upstream's RELEASE_SHA256.txt instead of downloading
     # 5 GB; the fixed-output fetch still verifies them at build time.

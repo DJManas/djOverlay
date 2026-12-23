@@ -19,6 +19,8 @@ flake="${1:-.}"
 #                Both take an optional tag regex after owner/repo, for
 #                repos that publish other release series too (DuneCity:
 #                android-v*, v*-mac; OpenRA: release-*)
+#   asset        owner/repo regex: like release, but only releases with a
+#                file whose name matches (OpenZ: some are Windows only)
 #   commit       owner/repo: compare the default branch tip with src.rev
 #   simulide2    -: newest "Sources" zip build on simulide.com
 #   none         reason: not checked
@@ -40,7 +42,7 @@ declare -A checks=(
   [openfodder-editor]="commit OpenFodder/editor"
   [openjazz]="release AlisterT/openjazz"
   [opensc2k]="release OpenSC2K/OpenSC2K"
-  [openz]="release playopenz/OpenZ"
+  [openz]="asset playopenz/OpenZ _linux_.*part1_of_"
   [rapx]="commit heshamhabib/rapx"
   [reg2]="release reG2-project/reG2"
   [relive]="release AliveTeam/alive_reversing ^github-v"
@@ -112,12 +114,18 @@ for name in $(jq -r 'keys[]' <<<"$current"); do
   read -r kind arg <<<"${checks[$name]}"
 
   case "$kind" in
-    release | prerelease)
+    release | prerelease | asset)
       read -r repo tagFilter <<<"$arg"
+      assetFilter=""
+      if [[ "$kind" == asset ]]; then
+        assetFilter=$tagFilter
+        tagFilter=""
+      fi
       if ! latest=$(github "repos/$repo/releases?per_page=30" |
-        jq -er --arg kind "$kind" --arg filter "${tagFilter:-.}" '[.[] | select((.draft | not)
+        jq -er --arg kind "$kind" --arg filter "${tagFilter:-.}" --arg asset "$assetFilter" '[.[] | select((.draft | not)
           and ($kind == "prerelease" or (.prerelease | not))
-          and (.tag_name | test($filter)))][0].tag_name
+          and (.tag_name | test($filter))
+          and ($asset == "" or any(.assets[]; .name | test($asset))))][0].tag_name
           | sub("^[^0-9]+"; "")'); then
         report "$name" "$version" error "could not query github.com/$repo"
       # Tracked releases use dotted numbers or an all-digit date, optionally
