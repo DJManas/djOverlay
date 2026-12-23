@@ -107,9 +107,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   # The install rules of libADLMIDI, utfcpp and CRCpp run too (static library,
   # headers, CMake and pkg-config files); drop them, nothing needs them at
-  # runtime.
+  # runtime. -f: which files there are depends on nixpkgs' CRCpp/utfcpp version.
   postInstall = ''
-    rm -r "$out/lib" "$out/include" "$out/share/utf8cpp"
+    rm -r "$out/lib" "$out/include"
+    rm -rf "$out/share/"{utf8cpp,pkgconfig,cmake,cps}
     install -Dm644 ../packaging/icon/freesynd-logo.svg "$out/share/icons/hicolor/scalable/apps/freesynd.svg"
   '';
 
