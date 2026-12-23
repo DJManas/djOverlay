@@ -36,13 +36,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0.958";
+  version = "0-unstable-2026-12-23";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "freesynd";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-bG6uhfHegfj/B4fJ7RfyCFjgdrAgWZnufhUORapWyoQ=";
+    rev = "c1bfe4e6c69854628a495a50dbf5fbd64dca982d";
+    hash = "sha256-QRMJ9r6Uxw4QWeK4fRkrfrdt0Zl5QbgDfUJOMiJmfmg=";
   };
 
   nativeBuildInputs = [
@@ -56,8 +56,6 @@ stdenv.mkDerivation (finalAttrs: {
     SDL2_mixer
     libpng
     cli11
-    utf8cpp
-    crcpp
   ];
 
   patches = [
@@ -73,21 +71,10 @@ stdenv.mkDerivation (finalAttrs: {
   # The default original data directory is FreeSynd's own data directory,
   # which is in the read-only store here; use ~/.freesynd/data (next to
   # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
-  #
-  # nixpkgs' CRCpp is the bare header without the CMake package (Conan
-  # generates one upstream).
   postPatch = ''
-    cat > cmake/FindCRCpp.cmake <<EOF
-    add_library(crcpp::crcpp INTERFACE IMPORTED)
-    target_include_directories(crcpp::crcpp INTERFACE ${crcpp}/include)
-    set(CRCpp_FOUND TRUE)
-    EOF
     # The error text was used as the printf format (-Werror=format-security).
     substituteInPlace engine/src/system/sdl/system_sdl.cpp \
       --replace-fail '"showError", (errorMsg));' '"showError", ("%s", errorMsg));'
-    # Conan's target name; utf8cpp's own CMake package exports utf8cpp::utf8cpp.
-    substituteInPlace engine/CMakeLists.txt \
-      --replace-fail " utf8cpp)" " utf8cpp::utf8cpp)"
     substituteInPlace utils/src/file.cpp \
       --replace-fail "dataPath_ = ourDataPath_;" \
         'if (const char *home = getenv("HOME")) { dataPath_ = fs::path(home) / ".freesynd" / "data"; } else { dataPath_ = ourDataPath_; }'
@@ -96,7 +83,11 @@ stdenv.mkDerivation (finalAttrs: {
   # Without a build type upstream builds Debug (and the editor).
   cmakeBuildType = "Release";
 
+  # Upstream fetches these with git at configure time; use nixpkgs' sources.
   cmakeFlags = [
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_CLI11" "${cli11.src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_UTF8CPP" "${utf8cpp.src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_CRCCPP" "${crcpp.src}")
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_LIBADL" "${libadlmidi}")
   ];
 
@@ -114,10 +105,11 @@ stdenv.mkDerivation (finalAttrs: {
     })
   ];
 
-  # libADLMIDI's install rules run too (static library, header, CMake and
-  # pkg-config files); it is linked in statically, so drop them.
+  # The install rules of libADLMIDI, utfcpp and CRCpp run too (static library,
+  # headers, CMake and pkg-config files); drop them, nothing needs them at
+  # runtime.
   postInstall = ''
-    rm -r "$out/lib" "$out/include"
+    rm -r "$out/lib" "$out/include" "$out/share/utf8cpp"
     install -Dm644 ../packaging/icon/freesynd-logo.svg "$out/share/icons/hicolor/scalable/apps/freesynd.svg"
   '';
 
