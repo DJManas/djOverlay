@@ -23,6 +23,7 @@
   cli11,
   utf8cpp,
   crcpp,
+  tracy,
 }:
 
 let
@@ -72,6 +73,16 @@ stdenv.mkDerivation (finalAttrs: {
   # which is in the read-only store here; use ~/.freesynd/data (next to
   # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
   postPatch = ''
+    # Upstream forces the Tracy profiler on, in release builds too: it listens
+    # on the network and collects data in memory for as long as the game runs.
+    substituteInPlace CMakeLists.txt \
+      --replace-fail "set(TRACY_ENABLE ON " "set(TRACY_ENABLE OFF "
+    substituteInPlace engine/CMakeLists.txt \
+      --replace-fail "target_compile_definitions(fs_engine PUBLIC TRACY_ENABLE)" ""
+    substituteInPlace kernel/CMakeLists.txt \
+      --replace-fail "target_compile_definitions(fs_kernel PUBLIC TRACY_ENABLE)" ""
+    substituteInPlace game/CMakeLists.txt \
+      --replace-fail "target_compile_definitions(freesynd PRIVATE TRACY_ENABLE)" ""
     # The error text was used as the printf format (-Werror=format-security).
     substituteInPlace engine/src/system/sdl/system_sdl.cpp \
       --replace-fail '"showError", (errorMsg));' '"showError", ("%s", errorMsg));'
@@ -88,6 +99,8 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_CLI11" "${cli11.src}")
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_UTF8CPP" "${utf8cpp.src}")
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_CRCCPP" "${crcpp.src}")
+    # Only its headers, profiling is off (see postPatch).
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_TRACY" "${tracy.src}")
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_LIBADL" "${libadlmidi}")
   ];
 
@@ -105,13 +118,13 @@ stdenv.mkDerivation (finalAttrs: {
     })
   ];
 
-  # The install rules of libADLMIDI, utfcpp and CRCpp run too (static library,
+  # The install rules of libADLMIDI, utfcpp, CRCpp and Tracy run too (static library,
   # headers, CMake and pkg-config files); drop them, nothing needs them at
   # runtime. -f: which files there are depends on nixpkgs' CRCpp/utfcpp version.
   postInstall = ''
     rm -r "$out/lib" "$out/include"
     rm -rf "$out/share/"{utf8cpp,pkgconfig,cmake,cps}
-    install -Dm644 ../packaging/icon/freesynd-logo.svg "$out/share/icons/hicolor/scalable/apps/freesynd.svg"
+    install -Dm644 ../resources/icons/freesynd-logo.svg "$out/share/icons/hicolor/scalable/apps/freesynd.svg"
   '';
 
   meta = {

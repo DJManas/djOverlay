@@ -18,7 +18,7 @@
 + * terminator; SDL_mixer's VOC loader reads on past the terminator and may take
 + * that junk for a silence block, which it writes past the end of its buffer.
 + */
-+static uint32_t vocLength(const uint8 *sample, uint32_t size) {
++static uint32_t vocLength(const uint8_t *sample, uint32_t size) {
 +    if (size < 26 || std::memcmp(sample, "Creative Voice File", 19) != 0) {
 +        return size;
 +    }
