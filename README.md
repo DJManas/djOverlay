@@ -151,6 +151,9 @@ Any other nix-update option can be passed.
 GitHub versions come from the releases API (60 anonymous requests/hour; set
 `GITHUB_TOKEN` if you hit the limit), which marks prereleases reliably.
 
+Further sources that follow the package version (trx-tombraider's release zip)
+are updated too if the package lists them in `passthru.versionedSources`.
+
 Not covered: `simulide2` (edit `passthru.build`, then use `--version=skip`),
 `crack-attack` (no upstream releases), and extra sources that don't follow
 the package version (ja2-stracciatella's bundled libraries, simulide2's

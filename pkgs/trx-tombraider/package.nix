@@ -90,7 +90,7 @@ stdenv.mkDerivation (finalAttrs: {
   release = fetchzip {
     url = "https://github.com/LostArtefacts/TRX/releases/download/trx-${finalAttrs.version}/TRX-${finalAttrs.version}-Linux.zip";
     stripRoot = false;
-    hash = "sha256-2G69lVs712IheN0O3C4j0BtZZWY35SKKdknNjD767NA=";
+    hash = "sha256-7wYkXnnhhxVoNd20wbQ8MB8I2hKvRfMY6QnUnGta55A=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/src";
@@ -209,6 +209,11 @@ stdenv.mkDerivation (finalAttrs: {
       }' \
       --replace-fail '@out@' "$out"
   '';
+
+  # `nix run .#update` renews the hash of `release` too.
+  passthru.versionedSources = [
+    "release"
+  ];
 
   meta = {
     description = "Open-source engine for Tomb Raider I, II and III (needs the original game data)";

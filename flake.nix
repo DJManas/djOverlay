@@ -101,6 +101,14 @@
               exit 2
             fi
 
+            # passthru.versionedSources: further sources of the package that
+            # follow its version (e.g. trx-tombraider's release zip); their
+            # hashes are updated too.
+            sources=$(nix eval --raw ".#$package" --apply 'p: toString (p.versionedSources or [ ])')
+            for source in $sources; do
+              args=("--custom-dep=$source" "''${args[@]}")
+            done
+
             updatePackage() {
               nix-update --flake --use-github-releases --use-update-script "''${args[@]}"
             }
