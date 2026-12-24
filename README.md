@@ -30,7 +30,7 @@ Open-source engines for classic games. They need the original game data unless n
 | `dunecity` | [DuneCity](https://github.com/dunecity-project/dunecity), Dune Legacy (Dune II remake) combined with a Micropolis-style city simulation; upstream bundles the original Dune II files, this package removes them (copy your own Dune II .PAK files into `~/.config/DuneCity/data`) |
 | `dunedynasty` | [Dune Dynasty](https://github.com/gameflorist/dunedynasty), remaster of Dune II on the OpenDUNE engine (needs the original Dune II 1.07eu data in `~/.local/share/dunedynasty/data`) |
 | `freeserf` | [Freeserf](https://github.com/freeserf/freeserf), open-source remake of The Settlers 1 / Serf City (master snapshot, many fixes since the v0.5 release; needs the DOS `SPAE.PA` (or SPAD/SPAF/SPAU) or the Amiga data files in `~/.local/share/freeserf`, where settings and saves go too) |
-| `freesynd` | [FreeSynd](https://github.com/bni/freesynd) (bni fork), reimplementation of Bullfrog's Syndicate with quality-of-life improvements: fullscreen at the original aspect ratio, integer scaling, zoomed-out view, WASD/mouse panning, high frame rate, better enemy AI. Copy the game's `DATA` directory to `~/.freesynd/data` (settings in `~/.freesynd/user.conf`, saves next to it). GOG Syndicate Plus: copy `SYNDICAT/DATA` from the extracted GOG setup and set `test_data = false` in `user.conf` (created on first start). Upstream checks the files against the floppy release, and GOG's mission briefings and one sound bank differ (`file test failed "miss01.dat"` etc.); renaming files does not help. Playing with GOG data is not tested upstream and may be buggy: a crash from GOG's sound files and a small picture in the top-left corner under Wayland are patched here, but more problems may exist |
+| `freesynd` | [FreeSynd](https://github.com/bni/freesynd) (bni fork), reimplementation of Bullfrog's Syndicate with quality-of-life improvements: fullscreen at the original aspect ratio, integer scaling, zoomed-out view, WASD/mouse panning, high frame rate, better enemy AI. Copy the game's `DATA` directory to `~/.freesynd/data` (settings in `~/.freesynd/user.conf`, saves next to it). GOG Syndicate Plus: copy `SYNDICAT/DATA` from the extracted GOG setup and set `test_data = false` in `user.conf` (created on first start). Upstream checks the files against the floppy release, and GOG's mission briefings and one sound bank differ (`file test failed "miss01.dat"` etc.); renaming files does not help. Playing with GOG data is not tested upstream and may be buggy: a small picture in the top-left corner under Wayland is patched here, but more problems may exist |
 | `ja2-stracciatella` | [JA2 Stracciatella](https://ja2-stracciatella.github.io/), Jagged Alliance 2 engine with community fixes (**unfree** engine license, requires the original game data); replaces nixpkgs' 0.21.0, which is marked broken there |
 | `openapoc` | [OpenApoc](https://github.com/OpenApoc/OpenApoc), open-source reimplementation of X-COM: Apocalypse (needs the original game data) |
 | `opend2k` | [OpenD2K](https://github.com/OpenD2K/opend2k), open-source rebuild of Dune 2000 (needs the original game data) |
@@ -138,12 +138,15 @@ nix run .#update -- openapoc --nightly         # prereleases included (OpenApoc 
 nix run .#update -- colibri --version 2.3.0    # a specific version
 nix run .#update -- colibri --version=skip     # version already edited, fix hashes only
 nix run .#update -- zed-platformio --version=branch   # packages pinned to a commit
+nix run .#update -- freesynd --version=branch --no-build   # keep the new pin even if it doesn't build
 ```
 
 It runs [nix-update](https://github.com/Mic92/nix-update), which edits
 `pkgs/<name>/package.nix` in place: the version, the source hash and the
-dependency hashes (cargo, npm, ...). Review with `git diff`, then build.
-Any other nix-update option can be passed, e.g. `--build`.
+dependency hashes (cargo, npm, ...). Then it builds the package; if the update
+or the build fails, `pkgs/<name>` is put back as it was before, so the last
+working pin stays (`--no-build` skips this). Review with `git diff`.
+Any other nix-update option can be passed.
 `--nightly` and `--version` are mutually exclusive.
 GitHub versions come from the releases API (60 anonymous requests/hour; set
 `GITHUB_TOKEN` if you hit the limit), which marks prereleases reliably.

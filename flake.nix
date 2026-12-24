@@ -42,6 +42,7 @@
         in pkgs.writeShellApplication {
           name = "update";
           runtimeInputs = [
+            pkgs.coreutils
             pkgs.nix-update
           ];
           # nix-update edits the flake in the working directory.
@@ -53,6 +54,10 @@
           # --use-update-script: packages nix-update can't handle itself
           # (e.g. openz, two sources) carry a passthru.updateScript; others
           # take the normal path. --nightly/--version don't reach such scripts.
+          #
+          # The result is built, and if anything fails pkgs/<name> is put back
+          # as it was, so a broken upstream commit never replaces a working
+          # pin. --no-build keeps the new pin unbuilt (to fix the package).
           text = ''
             if [[ ! -f flake.nix || ! -d pkgs ]]; then
               echo "update: run this from the djOverlay repository root" >&2
@@ -61,6 +66,8 @@
             args=()
             nightly=false
             explicitVersion=false
+            build=true
+            package=""
             while [[ $# -gt 0 ]]; do
               case "$1" in
                 --)
@@ -75,7 +82,13 @@
                   explicitVersion=true
                   args+=("$1")
                   ;;
-                *) args+=("$1") ;;
+                --no-build) build=false ;;
+                *)
+                  if [[ -z "$package" && "$1" != -* && -f "pkgs/$1/package.nix" ]]; then
+                    package="$1"
+                  fi
+                  args+=("$1")
+                  ;;
               esac
               shift
             done
@@ -83,7 +96,39 @@
               echo "update: use either --nightly or --version" >&2
               exit 2
             fi
-            exec nix-update --flake --use-github-releases --use-update-script "''${args[@]}"
+            if [[ -z "$package" ]]; then
+              echo "update: name a package from pkgs/" >&2
+              exit 2
+            fi
+
+            updatePackage() {
+              nix-update --flake --use-github-releases --use-update-script "''${args[@]}"
+            }
+            if [[ "$build" == false ]]; then
+              updatePackage
+              exit
+            fi
+
+            backup=$(mktemp -d)
+            cp -a "pkgs/$package" "$backup/"
+            # Also on Ctrl-C: anything but a successful build restores.
+            restore() {
+              rm -rf "pkgs/$package"
+              cp -a "$backup/$package" "pkgs/$package"
+              rm -rf "$backup"
+              echo "update: $package failed, pkgs/$package is back as it was" >&2
+              echo "update: to fix it, repeat with --no-build and run: nix build .#$package -L" >&2
+            }
+            trap restore EXIT
+            trap 'exit 130' INT TERM
+
+            updatePackage
+            echo "update: building $package"
+            nix build --no-link --print-build-logs ".#$package"
+
+            trap - EXIT
+            rm -rf "$backup"
+            echo "update: $package builds"
           '';
         };
     in

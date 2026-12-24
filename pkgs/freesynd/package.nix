@@ -16,9 +16,9 @@
   cmake,
   copyDesktopItems,
   makeDesktopItem,
-  SDL2,
-  SDL2_image,
-  SDL2_mixer,
+  sdl3,
+  sdl3-image,
+  sdl3-mixer,
   libpng,
   cli11,
   utf8cpp,
@@ -52,44 +52,45 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
-    SDL2
-    SDL2_image
-    SDL2_mixer
+    sdl3
+    sdl3-image
+    sdl3-mixer
     libpng
     cli11
   ];
 
-  patches = [
-    # Hand SDL_mixer each sound only up to its VOC terminator: the GOG
-    # Syndicate Plus samples have junk after it, which SDL_mixer 2.8 parses
-    # as a silence block and writes past its buffer (crash at start).
-    ./voc-terminator.patch
-    # The viewport is computed once at startup; on Wayland the fullscreen
-    # size arrives later, leaving the picture small in the top-left corner.
-    ./window-resize.patch
-  ];
-
-  # The default original data directory is FreeSynd's own data directory,
-  # which is in the read-only store here; use ~/.freesynd/data (next to
-  # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
+  # Upstream moves fast, so these edits match single lines, not whole diff
+  # hunks, and the ones that only switch something off do nothing once
+  # upstream drops the line. --replace-fail is for what the game needs here.
   postPatch = ''
     # Upstream forces the Tracy profiler on, in release builds too: it listens
     # on the network and collects data in memory for as long as the game runs.
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "set(TRACY_ENABLE ON " "set(TRACY_ENABLE OFF "
-    substituteInPlace engine/CMakeLists.txt \
-      --replace-fail "target_compile_definitions(fs_engine PUBLIC TRACY_ENABLE)" ""
-    substituteInPlace kernel/CMakeLists.txt \
-      --replace-fail "target_compile_definitions(fs_kernel PUBLIC TRACY_ENABLE)" ""
-    substituteInPlace game/CMakeLists.txt \
-      --replace-fail "target_compile_definitions(freesynd PRIVATE TRACY_ENABLE)" ""
-    # The error text was used as the printf format (-Werror=format-security).
+    find . -name CMakeLists.txt -exec sed -i -E \
+      -e 's/set\(TRACY_ENABLE ON /set(TRACY_ENABLE OFF /' \
+      -e '/target_compile_definitions\(.*TRACY_ENABLE\)/d' {} +
+    if grep -rnE --include=CMakeLists.txt 'TRACY_ENABLE' . | grep -v 'TRACY_ENABLE OFF '; then
+      echo "freesynd: Tracy is still enabled above, adjust postPatch" >&2
+      exit 1
+    fi
+
+    # The viewport is computed once at startup; on Wayland the fullscreen
+    # size arrives later, leaving the picture small in the top-left corner.
     substituteInPlace engine/src/system/sdl/system_sdl.cpp \
-      --replace-fail '"showError", (errorMsg));' '"showError", ("%s", errorMsg));'
+      --replace-fail "case SDL_EVENT_QUIT:" \
+        "case SDL_EVENT_WINDOW_RESIZED: setNativeAspectRatio(nativeAspectRatio_); break;
+        case SDL_EVENT_QUIT:"
+
+    # The default original data directory is FreeSynd's own data directory,
+    # which is in the read-only store here; use ~/.freesynd/data (next to
+    # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
     substituteInPlace utils/src/file.cpp \
       --replace-fail "dataPath_ = ourDataPath_;" \
         'if (const char *home = getenv("HOME")) { dataPath_ = fs::path(home) / ".freesynd" / "data"; } else { dataPath_ = ourDataPath_; }'
   '';
+
+  # Upstream passes error texts as printf formats, which nixpkgs' hardening
+  # turns into an error.
+  env.NIX_CFLAGS_COMPILE = "-Wno-error=format-security";
 
   # Without a build type upstream builds Debug (and the editor).
   cmakeBuildType = "Release";
@@ -122,9 +123,9 @@ stdenv.mkDerivation (finalAttrs: {
   # headers, CMake and pkg-config files); drop them, nothing needs them at
   # runtime. -f: which files there are depends on nixpkgs' CRCpp/utfcpp version.
   postInstall = ''
-    rm -r "$out/lib" "$out/include"
+    rm -rf "$out/lib" "$out/include"
     rm -rf "$out/share/"{utf8cpp,pkgconfig,cmake,cps}
-    install -Dm644 ../resources/icons/freesynd-logo.svg "$out/share/icons/hicolor/scalable/apps/freesynd.svg"
+    install -Dm644 ../resources/icons/sword.png "$out/share/pixmaps/freesynd.png"
   '';
 
   meta = {
