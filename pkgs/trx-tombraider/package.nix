@@ -77,13 +77,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "trx-tombraider";
-  version = "1.12";
+  version = "1.13";
 
   src = fetchFromGitHub {
     owner = "LostArtefacts";
     repo = "TRX";
     tag = "trx-${finalAttrs.version}";
-    hash = "sha256-cfFnvGdCS8xr9UOXiV9cGuq7BTA+LNe4v0ZOsJO7WJE=";
+    hash = "sha256-nv28SdD9qeboRTuFeAHSnp3ij1cIkVXb3thR9RH+/JM=";
   };
 
   # Upstream's Linux release of the same version: its data, not its binary.
