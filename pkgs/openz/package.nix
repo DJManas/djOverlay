@@ -45,9 +45,9 @@
 let
   # One per part, in order; written by update.sh.
   partHashes = [
-    "sha256-Zo78/cEgk2rqSs4Dbb11rjj4OYxWoH0LzAGWweGRqX0="
-    "sha256-l3oM4v22opKsVKQLjFofGeeG6CDCWmzakVqAyQIp/bQ="
-    "sha256-Qj93/o8BujgGAYqM0HG9RqsLxeEqUpFMoC2YGD9PR9I="
+    "sha256-2+Iybi0iPLg0tvOggKe/L9A0WF27/TEK+fqXHoJ57kM="
+    "sha256-4vioo2KL67IHV7O+Ct5wjQqz/Fpbm4ym+FX0JsqrGGs="
+    "sha256-UJWHKDeA9vzVlQaIUs8wMUnwUIgRJ0nmlwL1lkoyO0g="
   ];
 
   # Unity dlopen()s these at runtime instead of linking them, so
@@ -72,7 +72,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openz";
-  version = "1.7";
+  version = "1.7.1";
 
   srcs = lib.imap1 (
     i: hash:
