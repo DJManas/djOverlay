@@ -36,13 +36,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0-unstable-2026-12-23";
+  version = "0-unstable-2026-12-24";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "freesynd";
-    rev = "744456b6ff036c1dc67caee596230d6d8ac7a606";
-    hash = "sha256-/k1EUXpARQSg65khIEQOBf7ho4SLBl2eFlULuYWmyyM=";
+    rev = "d5a842c8f8c7ccc0451c92f856c4801cd6f800f6";
+    hash = "sha256-L6NxUodpNziS2npOBh0u6D06skTN++EcAjTrd/Vu3ho=";
   };
 
   nativeBuildInputs = [
