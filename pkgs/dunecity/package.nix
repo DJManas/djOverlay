@@ -72,7 +72,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "dunecity";
-  version = "1.0.895";
+  version = "1.0.897";
 
   src = fetchFromGitHub {
     owner = "dunecity-project";
