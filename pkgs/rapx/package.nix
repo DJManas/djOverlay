@@ -32,13 +32,13 @@ let
 in
 buildDotnetModule (finalAttrs: {
   pname = "rapx";
-  version = "0-unstable-2026-12-21";
+  version = "0-unstable-2026-12-25";
 
   src = fetchFromGitHub {
     owner = "heshamhabib";
     repo = "rapx";
-    rev = "6382edaf05c260dee6adb0ccc0b5c02a5544f372";
-    hash = "sha256-t8PULhTBgpra7mHRZMWwoXsuwLXYMZBEkOcTDgtfbYM=";
+    rev = "37cc3fbc37ce93e2141c21ad4123a25a21ab34bc";
+    hash = "sha256-Xzq0XA0op78E1gWdYUB3Yfk3a9PYvkO3IfwaRE1UTMI=";
     # Art sources (Blender/Python) and the website are not needed to build
     # or play; drop them to keep the source closure smaller.
     postFetch = ''
@@ -58,17 +58,6 @@ buildDotnetModule (finalAttrs: {
   postPatch = ''
     substituteInPlace engine/Directory.Build.props \
       --replace-fail ">net6.0<" ">net8.0<"
-
-    # Upstream bug (since the weather detail setting): a plain Label with
-    # TooltipContainer/TooltipText, which labels don't have (LabelWithTooltip
-    # takes its text from code only), so opening Settings crashes ("Missing
-    # field `TooltipContainer` on `LabelWidget`"). The dropdown below shows
-    # the same tooltip: drop the label's two lines. Remove this once
-    # upstream fixes it (the grep fails when the label has no tooltip).
-    grep -A5 "Label@PX_WEATHER_DETAIL_LABEL:" mods/rapx/chrome/settings-display.yaml |
-      grep -q "TooltipContainer:"
-    sed -i '/Label@PX_WEATHER_DETAIL_LABEL:/,/DropDownButton@PX_WEATHER_DETAIL_DROPDOWN:/{/Tooltip\(Container\|Text\):/d}' \
-      mods/rapx/chrome/settings-display.yaml
   '';
 
   useAppHost = false;
