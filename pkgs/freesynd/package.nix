@@ -37,13 +37,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0-unstable-2026-12-24";
+  version = "0-unstable-2026-12-25";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "freesynd";
-    rev = "4712de090943dcd84c1b37063769157751132eec";
-    hash = "sha256-E538xFS7DokySJvK55LdzZGDnXUY8g55qaWi3LTUpGo=";
+    rev = "1ac8703a40053d067ec36ea61ec5c735396aec9e";
+    hash = "sha256-AGrLCoHZ+WQzSAoXb2U6GxkY+2tde/FHTy+PqgYflYM=";
   };
 
   nativeBuildInputs = [
@@ -83,9 +83,16 @@ stdenv.mkDerivation (finalAttrs: {
     # The default original data directory is FreeSynd's own data directory,
     # which is in the read-only store here; use ~/.freesynd/data (next to
     # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
+    # Matches only the start of the assignment, upstream changes the rest.
     substituteInPlace utils/src/file.cpp \
-      --replace-fail "dataPath_ = ourDataPath_;" \
-        'if (const char *home = getenv("HOME")) { dataPath_ = fs::path(home) / ".freesynd" / "data"; } else { dataPath_ = ourDataPath_; }'
+      --replace-fail "dataPath_ = ourDataPath_" \
+        'if (const char *home = getenv("HOME")) dataPath_ = fs::path(home) / ".freesynd" / "data"; else dataPath_ = ourDataPath_'
+
+    # Upstream stages the data in build/data and empties it first, which is
+    # also where CMake keeps the install script of the data subdirectory.
+    substituteInPlace CMakeLists.txt \
+      --replace-fail 'set(FS_DATA_STAGE "''${CMAKE_BINARY_DIR}/data")' \
+        'set(FS_DATA_STAGE "''${CMAKE_BINARY_DIR}/data-stage")'
   '';
 
   # Upstream passes error texts as printf formats, which nixpkgs' hardening
