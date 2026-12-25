@@ -51,6 +51,7 @@ declare -A checks=(
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
   [trx-tombraider]="release LostArtefacts/TRX ^trx-"
+  [tyrian3d]="release duke4e/Tyrian3D ^v"
   [ufo-alien-atak]="prerelease KarelMazanek/UFO-Alien-Atak-OpenSource"
   [velocity-next]="release Mordaur/Velocity-Next"
   [zed-platformio]="commit igor-mauricio/zed-platformio"
