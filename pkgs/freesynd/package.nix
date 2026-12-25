@@ -42,8 +42,8 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "bni";
     repo = "freesynd";
-    rev = "1ac8703a40053d067ec36ea61ec5c735396aec9e";
-    hash = "sha256-AGrLCoHZ+WQzSAoXb2U6GxkY+2tde/FHTy+PqgYflYM=";
+    rev = "9c2a151077ee895445d9d9a51303014db0bb76bf";
+    hash = "sha256-1LlsiTH7c5cnO2rIn3WcThvT3ZRl416A+dfsxPcWGu0=";
   };
 
   nativeBuildInputs = [
