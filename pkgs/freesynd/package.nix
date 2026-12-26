@@ -13,8 +13,6 @@
   stdenv,
   fetchFromGitHub,
   cmake,
-  copyDesktopItems,
-  makeDesktopItem,
   sdl3,
   sdl3-image,
   sdl3-mixer,
@@ -41,13 +39,12 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "bni";
     repo = "revolt";
-    rev = "c95659b186d5249d32e062ddb55e4235870ccd96";
-    hash = "sha256-bh+7P1n3OhKyChMcAxamFHLnsz5RvH9y8ErmZk0pL14=";
+    rev = "eb525e530bd35109b0d16c9dc98f6a0316ff6127";
+    hash = "sha256-aIYU8F6FBMu+uuNY0+mwNCVNLCvgX9b551+XSCCSY0M=";
   };
 
   nativeBuildInputs = [
     cmake
-    copyDesktopItems
   ];
 
   buildInputs = [
@@ -87,6 +84,11 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail "dataPath_ = ourDataPath_" \
         'if (const char *home = getenv("HOME")) dataPath_ = fs::path(home) / ".revolt" / "data"; else dataPath_ = ourDataPath_'
 
+    # Upstream uses std::find and co. without the header, which GCC's standard
+    # library needs. Harmless once upstream adds it.
+    sed -i '0,/^#include/s//#include <algorithm>\n&/' \
+      kernel/src/model/{train,weaponholder}.cpp
+
     # Upstream stages the data in build/data and empties it first, which is
     # also where CMake keeps the install script of the data subdirectory.
     substituteInPlace CMakeLists.txt \
@@ -111,20 +113,6 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_LIBADL" "${libadlmidi}")
   ];
 
-  desktopItems = [
-    (makeDesktopItem {
-      name = "freesynd";
-      desktopName = "Revolt (FreeSynd)";
-      comment = "Reimplementation of Bullfrog's Syndicate";
-      exec = "revolt";
-      icon = "freesynd";
-      categories = [
-        "Game"
-        "StrategyGame"
-      ];
-    })
-  ];
-
   # The install rules of libADLMIDI, utfcpp, CRCpp and Tracy run too (static library,
   # headers, CMake and pkg-config files); drop them, nothing needs them at
   # runtime. -f: which files there are depends on nixpkgs' CRCpp/utfcpp version.
@@ -133,7 +121,6 @@ stdenv.mkDerivation (finalAttrs: {
     rm -rf "$out/share/"{utf8cpp,pkgconfig,cmake,cps}
     # The command's name before upstream's rename.
     ln -s revolt "$out/bin/freesynd"
-    install -Dm644 ../resources/icons/sword.png "$out/share/pixmaps/freesynd.png"
   '';
 
   meta = {
