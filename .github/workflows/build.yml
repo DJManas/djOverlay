@@ -32,7 +32,10 @@ jobs:
       - id: list
         name: List packages
         run: |
-          packages=$(nix eval --json .#packages.x86_64-linux --apply builtins.attrNames)
+          # needsUserFiles: generated from the user's own game files at build
+          # time (strike-hd); "nix flake check" still evaluates them.
+          packages=$(nix eval --json .#packages.x86_64-linux --apply '
+            ps: builtins.filter (n: !(ps.${n}.needsUserFiles or false)) (builtins.attrNames ps)')
           printf 'packages=%s\n' "$packages" >> "$GITHUB_OUTPUT"
 
   build:

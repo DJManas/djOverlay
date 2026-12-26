@@ -50,6 +50,7 @@ declare -A checks=(
   [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"
+  [strike-hd]="release Icedomega13/StrikeHDCollection"
   [trx-tombraider]="release LostArtefacts/TRX ^trx-"
   [tyrian3d]="release duke4e/Tyrian3D ^v"
   [ufo-alien-atak]="prerelease KarelMazanek/UFO-Alien-Atak-OpenSource"

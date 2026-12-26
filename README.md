@@ -44,9 +44,24 @@ Open-source engines for classic games. They need the original game data unless n
 | `relive` | [R.E.L.I.V.E.](https://aliveteam.github.io/), open-source engine for Oddworld: Abe's Oddysee and Abe's Exoddus, reverse-engineered from the originals (**unfree**: no license yet). Menu entries / commands `relive-ao` and `relive-ae`; copy the GOG or Steam game folders to `~/.local/share/relive/ao` and `~/.local/share/relive/ae` (otherwise the Steam install is used, or you are asked once for the folder with the .lvl files); settings, saves and logs are written into that folder |
 | `remc2` | [remc2](https://github.com/turican0/remc2), Magic Carpet 2 recoded from the original binaries to C++, with HD graphics (Vulkan), VR and Magic Carpet 1 / Hidden Worlds support (alpha releases; **unfree**: the recoded code is Bullfrog's). Menu entry with actions for each game, or `remc2 [--game mc1\|mc1hw]`. Game data goes to `~/.local/share/remc2`: for the GOG Magic Carpet 2, copy its `GAME/NETHERW` folder to `MC2/NETHERW` and extract the CD image into `MC2/CD_Files` (`bchunk game.gog game.ins cd && 7z x cd01.iso`); Magic Carpet 1 goes to `MC1/CARPET.CD` and `MC1/CD_Files`. Both folders are needed: remc2 checks only the game folder, and without the CD files it crashes on start (segmentation fault). Config in `~/.config/remc2/config.json` (copy the default from the package's `libexec/remc2/config.json` to change it); saves and `log.txt` in the data folder |
 | `s25rttr` | [Return To The Roots](https://www.siedler25.org), open-source remake of The Settlers II (master snapshot like the official builds; binaries `s25client` and the map editor `s25edit`; needs the original game data in `~/.s25rttr/S2`) |
+| `strike-hd` | [Strike Remastered Collection HD](https://github.com/Icedomega13/StrikeHDCollection), Desert Strike, Jungle Strike and Urban Strike recompiled from the Sega Genesis games, with widescreen, HD graphics packs, minimap, rewind and save states (**unfree**: the result contains the games). **Needs your own ROMs to build**, see below |
 | `trx-tombraider` | [TRX](https://github.com/LostArtefacts/TRX), open-source engine for Tomb Raider I, II and III with their expansions (Unfinished Business, The Golden Mask, The Lost Artifact), many fixes and enhancements; the free TR1 PC demo and TR2 Golden Mask levels are included (**unfree** shipped assets). Command `TRX`, menu entry with one action per game; copy the original game files into `~/.local/share/trx/games/<tr1\|tr2\|tr3\|...>/`, which already holds links to the shipped files; settings in `~/.config/trx`. Named so because nixpkgs' `trx` is an unrelated audio tool |
 
 **openjazz game data:** the CD and "Complete" editions already contain Holiday Hare as episode X, so everything goes into `~/.local/share/openjazz`. A standalone Holiday Hare ('94/'95) uses the same file names as Jazz Jackrabbit (`MENU.000`, `PANEL.000`, `SOUNDS.000`, ...), so keep it separate in `~/.local/share/openjazz-hh` and start it with the Holiday Hare entry. Settings are shared in `~/.config/openjazz`.
+
+**strike-hd ROMs:** the game is generated from the ROMs at build time, so they have to be in the Nix store first. Use unzipped raw dumps (USA/Europe) with exactly these names:
+
+| File | SHA-1 |
+|---|---|
+| `desert_strike.bin` | `d7e7d8c358eb845b84fb08f904cc0b95d0a4053d` |
+| `jungle_strike.bin` | `7a7568e39341b1bb218280ee05c2b37c273317b5` |
+| `urban_strike.bin` | `897a8f6a08d6d7d6e5316f8047532b3e4603e705` |
+
+```sh
+nix-store --add-fixed sha1 desert_strike.bin jungle_strike.bin urban_strike.bin
+```
+
+Leave out a game you don't have with `strike-hd.override { withUrban = false; }` (also `withDesert`, `withJungle`). The installed package refers to the ROMs, so garbage collection keeps them as long as it is installed; keep your own copies anyway. Don't push the result to a public binary cache. Settings and saves are in `~/.local/share/DesertStrikeHD/DesertStrikeHD`.
 
 **reg2 crashes:** this build differs from upstream's (Nix compiler hardening, a source patch in `pkgs/reg2/`), so a crash may come from the packaging rather than from reG2 itself. Report it in [this repository's issues](https://github.com/DJManas/djOverlay/issues) first, not upstream. Attach the crash report and the terminal output of `reg2`:
 
@@ -158,7 +173,8 @@ are updated too if the package lists them in `passthru.versionedSources`.
 Not covered: `simulide2` (edit `passthru.build`, then use `--version=skip`),
 `crack-attack` (no upstream releases), and extra sources that don't follow
 the package version (ja2-stracciatella's bundled libraries, simulide2's
-resources): update those by hand.
+resources): update those by hand. `strike-hd` updates normally, but only with
+the ROMs in the store.
 
 ## License
 
