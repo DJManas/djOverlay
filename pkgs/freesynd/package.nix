@@ -1,14 +1,13 @@
-# bni/freesynd -- FreeSynd fork with quality-of-life improvements:
+# bni/revolt (bni/freesynd until 2026-12-26) -- FreeSynd fork with
+# quality-of-life improvements:
 # fullscreen with the original aspect ratio, integer scaling (scale_factor
 # in user.conf), zoomed-out view, WASD/Tab/mouse-wheel panning, high frame
 # rate, keys 1-4 select agents, better enemy AI.
 #
-# Needs the original Syndicate data files in ~/.freesynd/data (the DATA
-# directory of the game). Upstream only supports the floppy release; with
-# the GOG "Syndicate Plus" files (SYNDICAT/DATA) only the mission briefings
-# and one sound bank differ, so set test_data = false in
-# ~/.freesynd/user.conf to skip the checksum test. Settings and saves are
-# in ~/.freesynd too.
+# Needs the original Syndicate data files in ~/.revolt/data (the DATA
+# directory of the game). Both the floppy release and the GOG "Syndicate
+# Plus" files (SYNDICAT/DATA) work, the game detects which one it has.
+# Settings and saves are in ~/.revolt too (~/.freesynd before the rename).
 {
   lib,
   stdenv,
@@ -41,7 +40,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchFromGitHub {
     owner = "bni";
-    repo = "freesynd";
+    repo = "revolt";
     rev = "c95659b186d5249d32e062ddb55e4235870ccd96";
     hash = "sha256-bh+7P1n3OhKyChMcAxamFHLnsz5RvH9y8ErmZk0pL14=";
   };
@@ -80,13 +79,13 @@ stdenv.mkDerivation (finalAttrs: {
         "case SDL_EVENT_WINDOW_RESIZED: setNativeAspectRatio(nativeAspectRatio_); break;
         case SDL_EVENT_QUIT:"
 
-    # The default original data directory is FreeSynd's own data directory,
-    # which is in the read-only store here; use ~/.freesynd/data (next to
-    # user.conf) instead. data_dir in freesynd.ini (-i <dir>) still wins.
+    # The default original data directory is Revolt's own data directory,
+    # which is in the read-only store here; use ~/.revolt/data (next to
+    # user.conf) instead. original_data_dir in user.conf still wins.
     # Matches only the start of the assignment, upstream changes the rest.
     substituteInPlace utils/src/file.cpp \
       --replace-fail "dataPath_ = ourDataPath_" \
-        'if (const char *home = getenv("HOME")) dataPath_ = fs::path(home) / ".freesynd" / "data"; else dataPath_ = ourDataPath_'
+        'if (const char *home = getenv("HOME")) dataPath_ = fs::path(home) / ".revolt" / "data"; else dataPath_ = ourDataPath_'
 
     # Upstream stages the data in build/data and empties it first, which is
     # also where CMake keeps the install script of the data subdirectory.
@@ -115,9 +114,9 @@ stdenv.mkDerivation (finalAttrs: {
   desktopItems = [
     (makeDesktopItem {
       name = "freesynd";
-      desktopName = "FreeSynd";
+      desktopName = "Revolt (FreeSynd)";
       comment = "Reimplementation of Bullfrog's Syndicate";
-      exec = "freesynd";
+      exec = "revolt";
       icon = "freesynd";
       categories = [
         "Game"
@@ -132,12 +131,14 @@ stdenv.mkDerivation (finalAttrs: {
   postInstall = ''
     rm -rf "$out/lib" "$out/include"
     rm -rf "$out/share/"{utf8cpp,pkgconfig,cmake,cps}
+    # The command's name before upstream's rename.
+    ln -s revolt "$out/bin/freesynd"
     install -Dm644 ../resources/icons/sword.png "$out/share/pixmaps/freesynd.png"
   '';
 
   meta = {
     description = "Reimplementation of Bullfrog's Syndicate, fork with quality-of-life improvements (needs the original game data)";
-    homepage = "https://github.com/bni/freesynd";
+    homepage = "https://github.com/bni/revolt";
     license = with lib.licenses; [
       gpl3Plus
       # libADLMIDI (OPL3 music), besides GPL-3.0+ parts
@@ -146,6 +147,6 @@ stdenv.mkDerivation (finalAttrs: {
       mit
     ];
     platforms = lib.platforms.linux;
-    mainProgram = "freesynd";
+    mainProgram = "revolt";
   };
 })
