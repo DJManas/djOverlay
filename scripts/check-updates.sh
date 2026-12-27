@@ -18,7 +18,8 @@ flake="${1:-.}"
 #                publishes nothing else)
 #                Both take an optional tag regex after owner/repo, for
 #                repos that publish other release series too (DuneCity:
-#                android-v*, v*-mac; OpenRA: release-*)
+#                android-v*, v*-mac; OpenRA: release-*; remc2: releases
+#                without Magic Carpet 1)
 #   asset        owner/repo regex: like release, but only releases with a
 #                file whose name matches (OpenZ: some are Windows only)
 #   commit       owner/repo: compare the default branch tip with src.rev
@@ -46,7 +47,7 @@ declare -A checks=(
   [rapx]="commit heshamhabib/rapx"
   [reg2]="release reG2-project/reG2"
   [relive]="release AliveTeam/alive_reversing ^github-v"
-  [remc2]="prerelease turican0/remc2"
+  [remc2]="prerelease turican0/remc2 -hw-mc2"
   [s25rttr]="commit Return-To-The-Roots/s25client"
   [simulide2]="simulide2 -"
   [steamcleaner]="release Solganis/SteamCleaner"

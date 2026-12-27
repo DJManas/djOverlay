@@ -169,6 +169,9 @@ GitHub versions come from the releases API (60 anonymous requests/hour; set
 
 Further sources that follow the package version (trx-tombraider's release zip)
 are updated too if the package lists them in `passthru.versionedSources`.
+A package can limit which upstream tags are taken with `passthru.versionRegex`
+(remc2: only the releases with Magic Carpet 1); an explicit `--version` isn't
+filtered.
 
 Not covered: `simulide2` (edit `passthru.build`, then use `--version=skip`),
 `crack-attack` (no upstream releases), and extra sources that don't follow

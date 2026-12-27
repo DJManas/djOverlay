@@ -141,6 +141,12 @@ stdenv.mkDerivation (finalAttrs: {
     })
   ];
 
+  # Only releases with Magic Carpet 1: the "Magic Carpet 2 HD" ones (e.g.
+  # 0.9.29.0-beta-cave-mini-map-fix) come from a branch without it, and the
+  # 2021 release 0.99 sorts above every 0.9.x. Same filter in
+  # scripts/check-updates.sh.
+  passthru.versionRegex = "(.*-hw-mc2.*)";
+
   meta = {
     description = "Magic Carpet 1 and 2 recoded from the original binaries, with HD graphics and VR (needs the original game data)";
     homepage = "https://github.com/turican0/remc2";

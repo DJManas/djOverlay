@@ -109,6 +109,14 @@
               args=("--custom-dep=$source" "''${args[@]}")
             done
 
+            # passthru.versionRegex: only take upstream tags matching it (e.g.
+            # remc2 publishes several release lines). An explicit --version
+            # isn't filtered.
+            versionRegex=$(nix eval --raw ".#$package" --apply 'p: p.versionRegex or ""')
+            if [[ -n "$versionRegex" && "$explicitVersion" == false ]]; then
+              args=("--version-regex=$versionRegex" "''${args[@]}")
+            fi
+
             updatePackage() {
               nix-update --flake --use-github-releases --use-update-script "''${args[@]}"
             }
