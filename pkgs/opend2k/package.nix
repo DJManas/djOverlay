@@ -49,6 +49,10 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "D2K_SERVER" false)
   ];
 
+  # Only the game: upstream always builds its ~25 test programs too (no
+  # option to turn them off), and 0.0.8's don't compile with GCC 16.
+  ninjaFlags = [ "d2k" ];
+
   # share/ isn't in the default strip list; the game binary lives there.
   stripDebugList = [ "share/opend2k" ];
 
