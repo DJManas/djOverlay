@@ -34,13 +34,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0-unstable-2026-12-27";
+  version = "0-unstable-2026-12-28";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "revolt";
-    rev = "671f930d8e6a9d3a105f7eb74b8cba51e8198886";
-    hash = "sha256-RWPS01fJBEl3KmwKX9OAY2MoWbBVla3D3QBw3dP+85I=";
+    rev = "94e77d364c260f14541a4ac3ac8500a2c6f960dd";
+    hash = "sha256-xDjImZkU+L2njl5epnSP4jkRloTzSvsnirjsdEpuU5M=";
   };
 
   nativeBuildInputs = [
