@@ -13,6 +13,7 @@
   stdenv,
   fetchFromGitHub,
   cmake,
+  librsvg,
   sdl3,
   sdl3-image,
   sdl3-mixer,
@@ -34,17 +35,18 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0-unstable-2026-12-28";
+  version = "0-unstable-2026-12-29";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "revolt";
-    rev = "94e77d364c260f14541a4ac3ac8500a2c6f960dd";
-    hash = "sha256-xDjImZkU+L2njl5epnSP4jkRloTzSvsnirjsdEpuU5M=";
+    rev = "459b8522574d32918383dd4a41a3e1548335b7f6";
+    hash = "sha256-FETFaMnGdJvtBM8JwiOu6/mxk9DcpqYyuAlUk8bBGeU=";
   };
 
   nativeBuildInputs = [
     cmake
+    librsvg
   ];
 
   buildInputs = [
@@ -94,6 +96,29 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace CMakeLists.txt \
       --replace-fail 'set(FS_DATA_STAGE "''${CMAKE_BINARY_DIR}/data")' \
         'set(FS_DATA_STAGE "''${CMAKE_BINARY_DIR}/data-stage")'
+
+    # Upstream installs Linux icons and a desktop entry that are not in its
+    # repository (only sword.svg is). Create the missing ones; once upstream
+    # adds them, its own files are used.
+    for size in 48 128 256 512; do
+      icon="resources/icons/linux/''${size}x$size/sword.png"
+      if [ ! -e "$icon" ]; then
+        mkdir -p "$(dirname "$icon")"
+        rsvg-convert -w "$size" -h "$size" -o "$icon" resources/icons/sword.svg
+      fi
+    done
+    if [ ! -e resources/revolt.desktop ]; then
+      printf '%s\n' \
+        '[Desktop Entry]' \
+        'Type=Application' \
+        'Name=Revolt' \
+        'Comment=Remaster of the classic Bullfrog game Syndicate' \
+        'Exec=revolt' \
+        'Icon=revolt' \
+        'Terminal=false' \
+        'Categories=Game;StrategyGame;' \
+        > resources/revolt.desktop
+    fi
   '';
 
   # Upstream passes error texts as printf formats, which nixpkgs' hardening
