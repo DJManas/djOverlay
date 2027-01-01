@@ -35,13 +35,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "freesynd";
-  version = "0-unstable-2026-12-29";
+  version = "0-unstable-2027-01-01";
 
   src = fetchFromGitHub {
     owner = "bni";
     repo = "revolt";
-    rev = "459b8522574d32918383dd4a41a3e1548335b7f6";
-    hash = "sha256-FETFaMnGdJvtBM8JwiOu6/mxk9DcpqYyuAlUk8bBGeU=";
+    rev = "feeccde6bd1fb907b18488944971fb89df7e9d66";
+    hash = "sha256-+agCWHsPRxo9CViF+1dqcE0hlPWbSyQ0uEcGPoykEQY=";
   };
 
   nativeBuildInputs = [
@@ -90,6 +90,10 @@ stdenv.mkDerivation (finalAttrs: {
     # library needs. Harmless once upstream adds it.
     sed -i '0,/^#include/s//#include <algorithm>\n&/' \
       kernel/src/model/{train,weaponholder}.cpp
+
+    # The same for uint8_t, which this header uses without <cstdint>.
+    sed -i '0,/^#include/s//#include <cstdint>\n&/' \
+      engine/include/fs-engine/enginecommon.h
 
     # Upstream stages the data in build/data and empties it first, which is
     # also where CMake keeps the install script of the data subdirectory.
