@@ -40,8 +40,8 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "bni";
     repo = "revolt";
-    rev = "d0455ab5dd80810c6416129950ac3ddf8e2c72e9";
-    hash = "sha256-dO7CSE//Ejcn2IpXqk+8LUjAj53OjWyfBWbKByC5c1w=";
+    rev = "980bdcdfc6082886e302f42eb11ef4b033f57d70";
+    hash = "sha256-tqdGOoe4DLjtYiMgCpodlI+6EHnntZssFONnA+211Cs=";
   };
 
   nativeBuildInputs = [
